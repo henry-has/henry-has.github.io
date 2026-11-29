@@ -200,7 +200,7 @@ footer{color:var(--ink-3);font-size:11px;border-top:1px solid var(--line);paddin
           <div class="sl"><label for="p-gpos">+ collector-to-cap <i class="src"></i></label><output id="o-gpos"></output><input id="p-gpos" type="range" min="0.05" max="3" step="0.05" value="0.6"></div>
           <div class="sl"><label for="p-rscale">Heat factor <i class="src"></i></label><output id="o-rscale"></output><input id="p-rscale" type="range" min="0.8" max="1.8" step="0.05" value="1.3"></div>
           <div class="sl"><label for="p-ccell">Heat capacity <i class="src"></i></label><output id="o-ccell"></output><input id="p-ccell" type="range" min="30" max="80" step="0.1" value="60.6"></div>
-          <label class="row" style="font-size:12px"><input type="checkbox" id="p-rev" checked> Entropic heat <i class="src">test heat maps</i></label>
+          <label class="row" style="font-size:12px"><input type="checkbox" id="p-rev" checked> Entropic heat <i class="src">cell heat tests</i></label>
           <span class="note">Non-ohmic chemical heat: cools the cell on discharge above ~50 % SOC and heats it below. Regen flips it.</span>
 
         </div>
@@ -234,9 +234,9 @@ footer{color:var(--ink-3);font-size:11px;border-top:1px solid var(--line);paddin
       <div class="legend"><span><i style="background:var(--s2)"></i><span id="rm-who">hottest cell</span></span></div>
       <div class="rmwrap">
         <div><div class="sub">DCIR at 2C (10 A). Cells use the 0.5–10C maps at their own current.</div>
-        <div class="rmbox" id="rmapbox"><canvas id="rmap" aria-label="DCIR against temperature and SOC with the tracked cell's path"></canvas><div class="tip" id="rmtip" hidden></div></div></div>
+        <div class="rmbox" id="rmapbox"><canvas id="rmap" aria-label="DCIR against temperature and SOC with the tracked cell's path"></canvas></div></div>
         <div><div class="sub">Heat per cell at <span id="hm-ref"></span>, incl. entropic.</div>
-        <div class="rmbox" id="hmapbox"><canvas id="hmap" aria-label="Heat generation against temperature and SOC with the tracked cell's path"></canvas><div class="tip" id="hmtip" hidden></div></div></div>
+        <div class="rmbox" id="hmapbox"><canvas id="hmap" aria-label="Heat generation against temperature and SOC with the tracked cell's path"></canvas></div></div>
         <div class="kv" id="rm-kv"></div>
       </div>
   </section>
@@ -252,7 +252,7 @@ if(!window.THREE){document.getElementById('stage').innerHTML='<div class="err">T
 
 /* ---------------- constants ---------------- */
 const MM=1e-3;
-// Pack selector (page reloads with ?pack=p30b). p30b = last year: 130S5P Molicel P30B 18650, 42 × 14 mm pitch and 212 × 53 mm face (Notion: Speed + Fan Requirement); DCIR from cell test P30B DCIR maps (2C, 4C); RS50 OCV and dU/dT curves reused.
+// Pack selector (page reloads with ?pack=p30b). p30b = last year: 130S5P Molicel P30B 18650, 42 × 14 mm pitch and 212 × 53 mm face (Notion: Speed + Fan Requirement); DCIR from P30B pulse maps (2C, 4C); RS50 OCV and dU/dT curves reused.
 const PACK=new URLSearchParams(location.search).get('pack')==='p30b'?'p30b':'rs50';
 const GEO=PACK==='p30b'?{R:9.2*MM,L:65*MM,tc:0.25*MM,rIn:1.0*MM,rJ:8.85*MM,zb:1.2*MM,zt:59.2*MM}
                        :{R:10.5*MM,L:70.3*MM,tc:0.25*MM,rIn:1.0*MM,rJ:10.15*MM,zb:1.2*MM,zt:64.5*MM};
@@ -268,8 +268,8 @@ const DT=0.25;
 
 // Pack-dependent inputs: default and where it comes from. Everything not listed is shared.
 const PACKDEF={
-  rs50:{cfm:[4.8,'effective; 2 × 15 mm fans push-pull vs Kelvin’s CFD'],rscale:[1.3,'×1.3 pulse DCIR; test 40 A run and the P30B 4/11 fit'],uawall:[4,'estimate for the 2027 case'],
-        ccell:[60.6,'test RS50'],st:[36.12,'2027 design'],sl:[15.5,'2027 design'],hneg:[30000,'tabless cell, estimate'],gpos:[0.6,'estimate'],kz:[28,'Drake 2014'],kr:[0.9,'estimate']},
+  rs50:{cfm:[4.8,'effective; 2 × 15 mm fans push-pull vs Kelvin’s CFD'],rscale:[1.3,'×1.3 pulse DCIR; 40 A cell test and the P30B 4/11 fit'],uawall:[4,'estimate for the 2027 case'],
+        ccell:[60.6,'RS50 cell test'],st:[36.12,'2027 design'],sl:[15.5,'2027 design'],hneg:[30000,'tabless cell, estimate'],gpos:[0.6,'estimate'],kz:[28,'Drake 2014'],kr:[0.9,'estimate']},
   p30b:{cfm:[11,'effective; fit to 4/11 cooled modules (design 38, air leaked round the fans)'],rscale:[1.3,'×1.3 pulse DCIR; fit to 4/11 module 3 (fans dead)'],uawall:[4,'consistent with 4/11 module 3'],
         ccell:[46,'47 g cell + share of holders and busbars (Notion)'],st:[42,'Orion design (Notion)'],sl:[14,'Orion design (Notion)'],hneg:[30000,'same as RS50; P30B tab not modelled'],gpos:[0.6,'estimate'],kz:[28,'Drake 2014'],kr:[0.9,'estimate']}};
 const P={lvl:3,prof:PACK==='p30b'?'o531':'o612',rms:40,fan:'on',cfm:4.8,amb:35,t0:35,rscale:1,cv:2,kr:0.9,kz:28,hneg:30000,gpos:0.6,ccell:60.6,st:LAY.ST,sl:LAY.SL,rev:true,scale:'fixed',view:'cut',alt:'z',pscale:1,regen:50,uawall:4};
@@ -282,7 +282,7 @@ function gauss(rng){let u=0,v=0;while(u===0)u=rng();while(v===0)v=rng();return M
 function interp(xs,ys,x){if(x<=xs[0])return ys[0];for(let i=1;i<xs.length;i++){if(x<=xs[i]){const f=(x-xs[i-1])/(xs[i]-xs[i-1]);return ys[i-1]+f*(ys[i]-ys[i-1]);}}return ys[ys.length-1];}
 const SOCX=[0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,1];
 const OCV=[2.9,3.3,3.45,3.55,3.62,3.68,3.75,3.84,3.93,4.02,4.1,4.19];
-// dU/dT, mV/K: from cell test 0.5–2C charge and discharge heat maps. (Q − I²·DCIR)/(−I·T) per map, extrapolated to zero current, charge and discharge averaged, 10–60 °C averaged (spread < 0.03)
+// dU/dT, mV/K: from 0.5–2C charge and discharge heat tests. (Q − I²·DCIR)/(−I·T) per map, extrapolated to zero current, charge and discharge averaged, 10–60 °C averaged (spread < 0.03)
 // Cell energy content vs SOC: E(soc) = Q * ∫0^soc OCV ds  (J)
 const E_TAB=(function(){const n=1000,t=new Float64Array(n+1);for(let i=1;i<=n;i++){const a=interp(SOCX,OCV,(i-1)/n),b=interp(SOCX,OCV,i/n);t[i]=t[i-1]+0.5*(a+b)/n;}return t;})();
 function eCell(soc){const x=Math.max(0,Math.min(1,soc))*1000,i=Math.min(999,Math.floor(x));return CAP_AH*3600*(E_TAB[i]+(x-i)*(E_TAB[i+1]-E_TAB[i]));}
@@ -291,13 +291,12 @@ function _dt(b,k,sh){const r=atob(b),u=new Uint8Array(r.length);let x=k>>>0;for(
   const f=Array.from(new Float32Array(u.buffer),v=>Math.round(v*1e4)/1e4);const build=(o,d)=>{if(d===sh.length-1)return f.slice(o,o+sh[d]);const st=sh.slice(d+1).reduce((a,c)=>a*c,1);return Array.from({length:sh[d]},(_,i)=>build(o+i*st,d+1));};return build(0,0);}
 const DUDT_X=_dt('uC1SNsdRCzKUAP5dv3meMCnZqJzIPMgVOudtiAMXnyOIuCuSVD13MWkgFoUpH3CCftUR+Ai4JyO7j37hpoQNbUdAs4aHZup682I+T/ACGVY=',3191193158,[20]);
 const DUDT=_dt('Rak5ZvfNQljrQxJXEvtS8j9OAa7ozCNSQWJ/SpK43kWhaTjBB47zqg51eobXpsk21DqsEy5ovWfgoajYmlKXpFLcOGEDtvnb4tvqnvBAKQY=',1852730803,[20]).map(v=>v*1e-3);
-const CT={h15:[],h30:[],end15:[0,0],end30:[0,0]}; // validation curves removed (unused)
-// cell test RS50 DCIR DCIR maps, mΩ: 30 s discharge pulses capped at 0.5C, 1C, 2C, 4C, 10C (median pulse currents below, A)
+// RS50 DCIR maps, mΩ: 30 s discharge pulses capped at 0.5C, 1C, 2C, 4C, 10C (median pulse currents below, A)
 const RM_SOC=_dt('Qa7BljUNttcNU1DwDXvUkudVY59sEhp3369eomu0q0JoAu/0Q00TRvpszJFdPJddC+1yt0Pd4qCglYRDEzLRZcoD82UaS5yh37mY4Q==',3947639951,[19]);
 const RM_T=_dt('j7HatCoN25sNBWybW48UVkAkMgHF6gLPLj+6GLHDtfCKf0uWEyzih63NxUU=',2654274369,[11]);
 const RS50_RM_I=_dt('UAvGCYvGYUVLAOJCMblHkKsVDGA=',1167188120,[5]);
 const RS50_MAPS=_dt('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',1658853753,[5, 11, 19]);
-// cell test Molicel P30B DCIR maps, mΩ: 30 s discharge pulses capped at 2C, 4C (same T/SOC grid)
+// Molicel P30B DCIR maps, mΩ: 30 s discharge pulses capped at 2C, 4C (same T/SOC grid)
 const P30B_RM_I=_dt('xYSxWWNBFGw=',79547623,[2]);
 const P30B_MAPS=_dt('vAUczRjhxgFO5HPW7BUFDPXmb9bkCN6i+946u/lM+uWaM5PY6OcwCxmbPhZbkYtrc9nQUiKF/lEEbuU01t2TQgK/rfYvqCIVEBqjXB9uK8T488uerwF2GhJ8FrTLjddNgL8R9nk0hv55kBSvb/FA51GtHJfkFfO9R7weY6ZJCiVHbCZA0Yqyr7UEI36ZvovWzhHyoxUo37jB6d9jTuNJevUi8t1d5iPuia+85s7qV9w1tYAJXRLLxyuGf+6eubzVwUdWp1KLiwOFqrA3mcU24gPL7fcryJdmIM8tL6o4Zyr61YR4p+RtWXht2GJD8SPwWYW/chCbFTRE4peRcGZbris/tvDGDw1rinEu7F+IJKhjR55UaUjFmO0YGPZhk4/TeBTQ+e1cYVrZItZK26vv23wRvBvNwZeBL5TMRZrSQKTBVtVMOTHlKmbjwiSgbn8fHgaoulIF1nYu9Rmf7ZZQ6OBBurdyxvA+KSX6eGMf7an5JjrQ8zmBSHeB3TSWQKStbXUPIdfWaTOe1wNN5J/SqovVyG2Oc6hkfAQidPaBDT4UGrrX9mUjuYsAunmT5ORs7HlJGlPUn/8Bch2WwbhvwLkYOOhv+uLt9GPwgNHRYVp5UFRsuBu2MDvqiO+PLpKxe+GO8ks7mBAr0dMDx8Q3LdD0lgGqAjNyZONg3ITOQIXwU3mQYJbedPgYc+rqkTvVPJ5+/AYhZlbLQJrOZaHYeg4cyf6wTG16FqpGb34AyQWp8sYKY8UtcCwl6CeRKs3KIpAW7ijx5FCDz/cxsxfIdAloqQXTeQD2WB02FP1AFW72byfF8rl5jQ+eCxFiojyINWd6tXk1xkUlo3RQ/dnUxUNa1G70uhemU33rE7uTL8kYcTQjzqifZ3rReAOyP8cjP6ZeVsTng1JpNvIRRR1+hvAPhg3R7Soii5MSKky4I5yIcv6bE7e5WCvvcFhLmjCKVjoOiRvV+rC0mvTR8lwC/ggQLLhLtrn9w3yr7M39VA3xVI1ACnpVaPSLALPP1UAloygCe6DYn+iZ3fTdDzegeaKcNFmkmWsPi+YQsFsP5F5QoLp+KvGH639hVLftwibCvo4BKBK0JK16IxcmUOUlYKamY3rdmw0UF1tl/kL5sYVKK7ycbgF7o+hHMR36kubbtYdgV99nwrKQWqk73x7EGDaxlCAuar3fwtK+Bj8ZzhQ9CBh0KilUA1Z+0zF+SPG8TtjR+RLJ0Kv5BMubzoiGkI5R7qalpk5iePRcGUAFMRhaqVCtxGR+GGdr7TETEOoPktLbWm80EJJvbrBi5eZ9mzgwMtCdPFpvNyvQb01sxGmWmJfO0BRGZVNCvOUZxEEJZY4/FFpEOpgta/OlErockI/mVyZjdpK3vhPKJAjYQ7XCtd6CYXApwJnjPulWbjvAohuXR6Aakiy15tKCvsg1BFqbwTE4ncgwodOI1S3N4lCUK8dAnJVJ006bZKtVxK4UCWBn/04o23XqNKnF14CBY5v/3R/1CP9FER+G3B04pRdqok0RICOMDeOiyduaGERgTI3RwUwW/FQjCZ2N4OHKonEcSUdWqkSbYr2vsT/rsMGwCyY0cFDy5sPR1H1NSESW4VwPRg9FlAV/hSfOuzXcUMF2yZ2sLV/Okiehedu1OEBZTwF5MEmZwmhmBtHlusW7ivaq7/yC53ogIRlnZOs2nnIrTmWfCDQ7fyIUZSajOFaI4GQF0iMON8RRuawUGZzKTMDpepmD3yO7xQCKXUPxAnA3FMJ1b5gYhTHmh7Zy1RXbQih/jQpBgx79WxE5a+JMR0VBTC2McrVhsrlgAIXdlpg6FHPDAYkdnoOIsLV0m1r0ULACuvuyfhh15ofOzSLgJjHDHm6S+ZQsJcPj1n7SGGb7iabs8FjbEUDf0XtKsr/IfTRCbnWBkmBqENdxcXYkcl/FXoc+lyOAWD/x8qN8vMmTvzafNG1NH9j2+PdDPDTsMHBdztGS/obhpiIWhBjAOv/IU3s5kN0KDpgzSjnxauiiUZ1xRiBCtefkqQMlgwCHre9zJ3ohelT+E8qUbaMy9bz9TS04T3lwkPXGucahfcvZAwbwfHgr0joZBgK89Z4P90CiLfhU6UecswNn6j4HzdSPlzrqF4ZDvEs0bjwnDGZpdHp42PyThZHJArKwzRhgxbGC/rTp/csElM9O7w7pgVuzC8Lcterm/zi9UPyRhyfITIzNmngDpNvn/ZHDoTm/rA4tJoaWeQ==',3757646567,[2, 11, 19]);
 const RM_I=PACK==='p30b'?P30B_RM_I:RS50_RM_I, RMS_MAPS=PACK==='p30b'?P30B_MAPS:RS50_MAPS, RM_DEF=PACK==='p30b'?0:2; // default map: 2C
@@ -799,8 +798,8 @@ function themeBg(){
   buildArrows();
 }
 const mq=window.matchMedia('(prefers-color-scheme: dark)');
-mq.addEventListener&&mq.addEventListener('change',()=>{themeBg();drawCharts();drawValidation();buildStatic();buildSurface();rmColors();});
-new MutationObserver(()=>{themeBg();drawCharts();drawValidation();buildStatic();buildSurface();rmColors();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+mq.addEventListener&&mq.addEventListener('change',()=>{themeBg();drawCharts();buildStatic();buildSurface();rmColors();});
+new MutationObserver(()=>{themeBg();drawCharts();buildStatic();buildSurface();rmColors();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 function resize(){
   const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
@@ -1026,7 +1025,7 @@ function seg(id,key,attr,cb){
 const LVL_DESC={1:'1 node per cell',2:'10 axial slices + can, caps per cell',3:'53 nodes per cell: 4 rings × 10 slices, can, − floor, + collector, cap'};
 function setLvlDesc(){document.getElementById('lvldesc').textContent=LVL_DESC[P.lvl];}
 seg('lvl','lvl','lvl',()=>{setLvlDesc();fullReset();});
-// same current solve as the sim (132 × OCV(SOC), DCIR DCIR map at 40 °C), SOC tracked; no thermal
+// same current solve as the sim (132 × OCV(SOC), DCIR map at 40 °C), SOC tracked; no thermal
 function logRms(lg){let soc=1,q=0,Iprev=0;const ns=LAY.mods*LAY.groups;
   for(const v of lg.P){const Pw=v*10*P.pscale,Voc=ns*interp(SOCX,OCV,soc),Rt=ns*(P.rscale*1e-3*rMap(40,soc,Iprev/LAY.perRow)+2*R_WELD)/LAY.perRow;
     const I=(Voc-Math.sqrt(Math.max(0,Voc*Voc-4*Rt*Pw)))/(2*Rt);Iprev=I;q+=I*I;soc=Math.max(0,soc-I*0.5/(3600*CAP_AH*LAY.perRow));}
@@ -1057,50 +1056,15 @@ const speedSel=document.getElementById('speed');
   b.addEventListener('click',()=>{if(b.dataset.pack===PACK)return;const u=new URL(location.href);u.searchParams.set('pack',b.dataset.pack);location.href=u.toString();});});
  if(PACK==='p30b'){document.getElementById('prof-o531').hidden=false;document.getElementById('prof-o411').hidden=false;document.querySelectorAll('#prof button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.prof===P.prof?'true':'false'));}
  for(const [k,v] of Object.entries(PACKDEF[PACK])){const t=document.querySelector(`label[for="p-${k}"] .src`);if(t)t.textContent=v[1];}
- if(PACK==='p30b'){const dd=document.querySelector('#rmapbox').previousElementSibling;if(dd)dd.textContent='DCIR at 2C (6 A), cell test P30B. Cells use the 2C and 4C maps at their own current.';}
+ if(PACK==='p30b'){const dd=document.querySelector('#rmapbox').previousElementSibling;if(dd)dd.textContent='DCIR at 2C (6 A). Cells use the 2C and 4C maps at their own current.';}
  if(PACK==='p30b'){document.getElementById('ttl').textContent='2025 Pack Thermal Sim (P30B, rough)';
-  document.getElementById('subttl').textContent='130S5P Molicel P30B 18650 · 5 × 26S5P modules · last module upright · 42 × 14 mm pitch, 3 × 60 mm fans per module, cell test P30B DCIR; airflow and heat factor fitted to 4/11 thermistors';}}
+  document.getElementById('subttl').textContent='130S5P Molicel P30B 18650 · 5 × 26S5P modules · last module upright · 42 × 14 mm pitch, 3 × 60 mm fans per module, airflow and heat factor fitted to 4/11 thermistors';}}
 
 function fullReset(){
   fanOn=P.fan==='on';RB.pos=0;RB.cnt=0;
   buildProfile();seedDCIR();buildNetwork();AIR=airSide();updateHInfo();simT=0;resetHist();computeStats();logHist();updateRange();drawColorbar();updateTexture();drawCharts();drawCell();updateReadouts();buildArrows();
 }
 
-/* ---------------- cell test validation ---------------- */
-function runSingle(h){
-  return runSingleK(h,P.rscale);
-}
-function runSingleK(h,k){
-  const A=0.00543, C=P.ccell, I=40, dt=0.1;let T=25,soc=1,n=0;const out=[[0,25]];
-  while(n*dt<200&&T<60){const Tk=T+273.15;const R=k*1e-3*rMap(T,soc);
-    const q=I*I*R-(P.rev?I*Tk*interp(DUDT_X,DUDT,soc):0)+h*A*(37-T);T+=q*dt/C;soc-=I*dt/3600/CAP_AH;n++;if(n%20===0)out.push([n*dt,T]);}
-  out.push([n*dt,T]);return out;
-}
-function ctRms(k){
-  const errs=[];for(const [key,hh] of [['h15',15],['h30',30]]){const ae=CT[key],m=runSingleK(hh,k);
-    for(let i=0;i<ae.length;i++){if(ae[i]==null)continue;const j=m.findIndex(p=>p[0]>=i*10-1e-6);if(j>=0)errs.push(m[j][1]-ae[i]);else errs.push(60-ae[i]);}}
-  return Math.sqrt(errs.reduce((s,e)=>s+e*e,0)/errs.length);
-}
-let FITK=1;
-function fitScale(){let best=[1e9,1];for(let k=0.8;k<=1.8;k+=0.01){const e=ctRms(k);if(e<best[0])best=[e,k];}FITK=Math.round(best[1]*100)/100;
-  const b=document.getElementById('fitbtn');b.dataset.r=FITK;b.textContent='Fit to 40 A run ×'+FITK.toFixed(2);}
-function drawValidation(){
-  const cv=document.getElementById('vchart');if(!cv)return;const {ctx,w,h}=setupCanvas(cv);ctx.clearRect(0,0,w,h);
-  const padL=40,padR=12,padT=8,padB=22,pw=w-padL-padR,ph=h-padT-padB;const X=t=>padL+t/200*pw,Y=v=>padT+(1-(v-20)/45)*ph;
-  ctx.font='11px "JetBrains Mono", ui-monospace, monospace';ctx.fillStyle=css('--ink-3');ctx.strokeStyle=css('--line');ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
-  for(let v=20;v<=65;v+=10){const y=Math.round(Y(v))+0.5;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();ctx.fillText(v+'°',padL-6,y);}
-  ctx.textAlign='center';ctx.textBaseline='top';for(let t=0;t<=180;t+=30)ctx.fillText(t+' s',X(t),h-padB+6);
-  const errs=[];
-  for(const [key,hh,col] of [['h15',15,'--s1'],['h30',30,'--s2']]){
-    const ae=CT[key],end=CT[key==='h15'?'end15':'end30'];
-    ctx.strokeStyle=css(col);ctx.lineWidth=2;ctx.setLineDash([]);ctx.beginPath();
-    let first=true;for(let i=0;i<ae.length;i++){if(ae[i]==null)continue;const x=X(i*10),y=Y(ae[i]);first?ctx.moveTo(x,y):ctx.lineTo(x,y);first=false;}ctx.lineTo(X(end[0]),Y(end[1]));ctx.stroke();
-    const m=runSingle(hh);ctx.setLineDash([6,4]);ctx.beginPath();m.forEach(([t,T],i)=>{i?ctx.lineTo(X(t),Y(T)):ctx.moveTo(X(t),Y(T));});ctx.stroke();ctx.setLineDash([]);
-    for(let i=0;i<ae.length;i++){if(ae[i]==null)continue;const j=m.findIndex(p=>p[0]>=i*10-1e-6);if(j>=0)errs.push(m[j][1]-ae[i]);}
-  }
-  const rms=Math.sqrt(errs.reduce((s,e)=>s+e*e,0)/Math.max(1,errs.length));
-  document.getElementById('valerr').textContent='RMS error '+rms.toFixed(2)+' K';
-}
 
 /* ---------------- DCIR and heat-generation maps 3D ---------------- */
 // axes: x = SOC (95 % at x=0 → 5 % at x=100), z = temperature (10 °C at z=0 → 60 °C at z=100), y = value (0–yMax → 0–60)
@@ -1173,13 +1137,6 @@ function makePlot(o){
     trGeo.attributes.position.needsUpdate=true;trGeo.setDrawRange(0,n);if(!n)return;
     const x=pa[3*(n-1)],y=pa[3*(n-1)+1],z=pa[3*(n-1)+2];trDot.position.set(x,y,z);
     const d=dropGeo.attributes.position.array;d.set([x,y,z,x,0,z]);dropGeo.attributes.position.needsUpdate=true;drop.computeLineDistances();};
-  const rr=new THREE.Raycaster(),mv=new THREE.Vector2();
-  o.cv.addEventListener('pointermove',ev=>{if(!pl.surf)return;const b=o.cv.getBoundingClientRect();mv.set((ev.clientX-b.left)/b.width*2-1,-(ev.clientY-b.top)/b.height*2+1);
-    rr.setFromCamera(mv,cam);const h=rr.intersectObject(pl.surf);if(!h.length){o.tip.hidden=true;return;}
-    const p=h[0].point,soc=95-p.x/100*90,T=10+p.z/100*50;
-    o.tip.innerHTML=`<div class="r"><span>Temp</span><span class="num">${T.toFixed(1)} °C</span></div><div class="r"><span>SOC</span><span class="num">${soc.toFixed(0)} %</span></div>`+o.tipRows(T,soc/100).map(r=>`<div class="r"><span>${r[0]}</span><span class="num">${r[1]}</span></div>`).join('');
-    o.tip.hidden=false;const bx=o.box.getBoundingClientRect();let x=ev.clientX-bx.left+12,y=ev.clientY-bx.top+12;if(x+180>bx.width)x-=195;if(y+90>bx.height)y-=100;o.tip.style.left=x+'px';o.tip.style.top=y+'px';});
-  o.cv.addEventListener('pointerleave',()=>{o.tip.hidden=true;});
   new ResizeObserver(()=>{const w=o.box.clientWidth,h=o.box.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
     const want=272*Math.sqrt(Math.max(1,1.73/cam.aspect));const off=cam.position.clone().sub(ctl.target);off.setLength(Math.min(ctl.maxDistance,want));cam.position.copy(ctl.target).add(off);}).observe(o.box);
   pl.render=()=>{if(pl.vis){ctl.update();ren.render(scene,cam);}};
@@ -1190,10 +1147,8 @@ let HREF=10;
 function heatAt(T,soc,I){return I*I*P.rscale*1e-3*rMap(T,soc,I)-(P.rev?I*(T+273.15)*interp(DUDT_X,DUDT,soc):0);}
 const rmCanvas=document.getElementById('rmap'), rmBox=document.getElementById('rmapbox');
 const PLOTS=[
-  makePlot({cv:rmCanvas,box:rmBox,tip:document.getElementById('rmtip'),val:(T,s)=>rMap(T,s),yLabel:'DCIR, mΩ',digits:0,fixedMax:30,logColor:[4.5,29],
-    tipRows:(T,s)=>[['DCIR (2C)',rMap(T,s).toFixed(2)+' mΩ']]}),
-  makePlot({cv:document.getElementById('hmap'),box:document.getElementById('hmapbox'),tip:document.getElementById('hmtip'),val:(T,s)=>Math.max(0,heatAt(T,s,HREF)),yLabel:'Heat, W',digits:1,
-    tipRows:(T,s)=>{const q=heatAt(T,s,HREF),j=HREF*HREF*P.rscale*1e-3*rMap(T,s,HREF);return [['Heat at '+HREF.toFixed(1)+' A',q.toFixed(2)+' W'],['  I²R',j.toFixed(2)+' W'],['  entropic',(q-j>=0?'+':'')+(q-j).toFixed(2)+' W']];}})];
+  makePlot({cv:rmCanvas,box:rmBox,val:(T,s)=>rMap(T,s),yLabel:'DCIR, mΩ',digits:0,fixedMax:30,logColor:[4.5,29]}),
+  makePlot({cv:document.getElementById('hmap'),box:document.getElementById('hmapbox'),val:(T,s)=>Math.max(0,heatAt(T,s,HREF)),yLabel:'Heat, W',digits:1})];
 function setHeatRef(){const lg=LOGS[P.prof];HREF=(lg?logRms(lg):P.rms)/LAY.perRow;const e=document.getElementById('hm-ref');if(e)e.textContent=HREF.toFixed(1)+' A (cycle RMS)';PLOTS[1].buildSurface();}
 function buildSurface(){PLOTS.forEach(p=>p.buildSurface());}
 function buildStatic(){PLOTS.forEach(p=>p.buildStatic());}
@@ -1204,7 +1159,7 @@ function updateTrace(ci){
   const Tn=jellyMean(ci),sn=NET.soc[ci];pts.push([Tn,sn]);
   PLOTS.forEach(p=>p.trace(pts));
   const I=NET.Icell[ci], rm=rMap(Tn,sn,I);
-  const rows=[['Avg temp',Tn.toFixed(1)+' °C'],['SOC',(sn*100).toFixed(1)+' %'],['DCIR',rm.toFixed(2)+' mΩ'],['Current',I.toFixed(1)+' A'],
+  const rows=[['Avg temp',Tn.toFixed(1)+' °C'],['SOC',(sn*100).toFixed(1)+' %'],['DCIR',rm.toFixed(1)+' mΩ'],['Current',I.toFixed(1)+' A'],
     ['Heat now',NET.Qcell[ci].toFixed(2)+' W'],['  of which entropic',(NET.Qrev[ci]>=0?'+':'')+NET.Qrev[ci].toFixed(2)+' W'],['Heat, 10 s avg',avg10(RB.Q,ci).toFixed(2)+' W']];
   document.getElementById('rm-kv').innerHTML=rows.map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
 }
@@ -1239,5 +1194,6 @@ window.__sim={setSweeps:n=>{GS_SWEEPS=n},P,get HIST(){return HIST},get NET(){ret
 </script>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
+
 </body>
 </html>
