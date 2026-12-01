@@ -1,0 +1,81 @@
+# Root Finder: asks for a mode, the function(s) and a search window, then prints and plots the roots.
+# Write powers as ^ or ** and multiply with * (2*x, not 2x).
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+import single_var
+import two_var
+
+NAMES = {'sin': np.sin, 'cos': np.cos, 'tan': np.tan, 'exp': np.exp,
+         'log': np.log, 'sqrt': np.sqrt, 'pi': np.pi, 'e': np.e}
+
+
+def make_function(text, variables):
+    """Turn text like 'x^2 + y^2 = 2' into a Python function."""
+    text = text.replace('^', '**')
+    if '=' in text:
+        left, right = text.split('=')
+        text = f'({left}) - ({right})'
+    if variables == 'x':
+        return lambda x: eval(text, NAMES, {'x': x})
+    return lambda x, y: eval(text, NAMES, {'x': x, 'y': y})
+
+
+def run_single():
+    text = input('f(x) = ')
+    if any(name in text for name in ['sin', 'cos', 'tan', 'exp', 'log', 'sqrt']):
+        print('Single variable mode is polynomials only.')
+        return
+    f = make_function(text, 'x')
+
+    for attempt in range(3):
+        a = float(input('x from: '))
+        b = float(input('x to:   '))
+        roots = single_var.find_roots(f, a, b)
+        if roots:
+            break
+        print(f'No roots found. Try a new interval ({attempt + 1} of 3).')
+
+    for x, kind in roots:
+        print(f'  x = {x:.6g}  ({kind})')
+
+    xs = np.linspace(a, b, 500)
+    plt.plot(xs, f(xs), label=f'f(x) = {text}')
+    plt.axhline(0, color='gray')
+    plt.plot([x for x, k in roots], [0] * len(roots), 'ro', label='roots')
+    plt.legend()
+    plt.show()
+
+
+def run_two():
+    text1 = input('Equation 1: ')
+    text2 = input('Equation 2: ')
+    f1 = make_function(text1, 'xy')
+    f2 = make_function(text2, 'xy')
+
+    for attempt in range(3):
+        xa, xb = float(input('x from: ')), float(input('x to:   '))
+        ya, yb = float(input('y from: ')), float(input('y to:   '))
+        roots = two_var.find_roots(f1, f2, xa, xb, ya, yb)
+        if roots:
+            break
+        print(f'No roots found. Try a new window ({attempt + 1} of 3).')
+
+    for x, y in roots:
+        print(f'  (x, y) = ({x:.6g}, {y:.6g})')
+
+    X, Y = np.meshgrid(np.linspace(xa, xb, 300), np.linspace(ya, yb, 300))
+    plt.contour(X, Y, f1(X, Y), levels=[0], colors='blue')
+    plt.contour(X, Y, f2(X, Y), levels=[0], colors='orange')
+    plt.plot([x for x, y in roots], [y for x, y in roots], 'ro')
+    plt.title(f'{text1}  (blue)    {text2}  (orange)')
+    plt.gca().set_aspect('equal')
+    plt.show()
+
+
+mode = input('Single variable (1) or two variables (2)? ')
+if mode == '1':
+    run_single()
+else:
+    run_two()
