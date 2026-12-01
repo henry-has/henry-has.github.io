@@ -97,8 +97,8 @@ footer{color:var(--ink-3);font-size:11px;border-top:1px solid var(--line);paddin
 </div>
 
 <footer>
-  <b>How it works.</b> Brackets come from scanning the window: single variable checks 200 steps for a sign change in f (crossing root) or in f′ with f ≈ 0 (touching, repeated root); two variables checks a 20×20 grid for cells where both equations change sign across the corners.
-  Each bracket gets 3 bisection steps, then Newton-Raphson until |Δ/new| &lt; 1% (or |Δ| &lt; 1e-6 near zero). No roots? Change the window, up to 3 tries.
+  <b>How it works.</b> Brackets come from scanning the window: single variable checks 200 steps for a sign change in f (crossing root) or in the slope f′ where f is about 0 (touching, repeated root); two variables checks a 20×20 grid for cells where both equations change sign across the corners.
+  Each bracket gets 3 bisection steps, then Newton-Raphson until the error (change between steps ÷ new value) is under 1%. Near zero it stops when the change is under 0.000001. No roots? Change the window, up to 3 tries.
   Write <span class="mono">^</span> for powers; <span class="mono">2x</span> and <span class="mono">(x-1)(x+2)</span> work. Two-variable mode also takes sin, cos, tan, exp, ln, log, sqrt, abs, pi, e.
 </footer>
 </div>
@@ -178,7 +178,7 @@ function solve1(c,a,b,log){
     let x=(lo+hi)/2,nn=0,ea=null;
     while(nn<MAXNR&&gp(x)!==0){
       const xn=x-g(x)/gp(x);nn++;ea=errPct(xn,x);
-      log.push(`  newton ${nn}: x=${fmt(xn)}  ea=${ea===null?'|Δ| '+Math.abs(xn-x).toExponential(1):ea.toPrecision(3)+'%'}`);
+      log.push(`  newton ${nn}: x=${fmt(xn)}  error=${ea===null?'change '+Math.abs(xn-x).toExponential(1):ea.toPrecision(3)+'%'}`);
       const ok=done(xn,x);x=xn;if(ok)break;
     }
     return{x,nb,nn,ea};
@@ -189,9 +189,9 @@ function solve1(c,a,b,log){
     if(f(x0)===0){roots.push({x:x0,nb:0,nn:0,ea:0,exact:true,type:'crosses'});continue;}
     if(f(x0)*f(x1)<0){log.push(`f changes sign in [${fmt(x0)}, ${fmt(x1)}]`);roots.push({...find(f,fp,x0,x1),type:'crosses'});}
     if(fp(x0)*fp(x1)<0){
-      log.push(`f' changes sign in [${fmt(x0)}, ${fmt(x1)}] (turning point)`);
+      log.push(`slope changes sign in [${fmt(x0)}, ${fmt(x1)}] (turning point)`);
       const r=find(fp,fpp,x0,x1);
-      if(Math.abs(f(r.x))<tol)roots.push({...r,type:'touches'});else log.push('  f ≠ 0 here, not a root');
+      if(Math.abs(f(r.x))<tol)roots.push({...r,type:'touches'});else log.push('  curve does not reach 0 here, not a root');
     }
   }
   if(f(b)===0)roots.push({x:b,nb:0,nn:0,ea:0,exact:true,type:'crosses'});
@@ -225,10 +225,10 @@ function solve2(F1,F2,X,Y,log){
       const p=f1(x,y),q=f2(x,y),d=1e-6*Math.max(1,Math.abs(x),Math.abs(y));
       const J11=(f1(x+d,y)-f1(x-d,y))/(2*d),J12=(f1(x,y+d)-f1(x,y-d))/(2*d);
       const J21=(f2(x+d,y)-f2(x-d,y))/(2*d),J22=(f2(x,y+d)-f2(x,y-d))/(2*d);
-      const det=J11*J22-J12*J21;if(!isFinite(det)||Math.abs(det)<1e-14){L.push('  Jacobian singular, stop');break;}
+      const det=J11*J22-J12*J21;if(!isFinite(det)||Math.abs(det)<1e-14){L.push('  Newton stuck (no unique step), stop');break;}
       const xn=x-(J22*p-J12*q)/det,yn=y-(J11*q-J21*p)/det;nn++;
       ea=Math.max(errPct(xn,x)??0,errPct(yn,y)??0);
-      L.push(`  newton ${nn}: (${fmt(xn)}, ${fmt(yn)})  ea=${ea.toPrecision(3)}%`);
+      L.push(`  newton ${nn}: (${fmt(xn)}, ${fmt(yn)})  error=${ea.toPrecision(3)}%`);
       ok=done(xn,x)&&done(yn,y);x=xn;y=yn;if(ok)break;
     }
     if(!ok||Math.hypot(f1(x,y),f2(x,y))>1e-3||x<X[0]||x>X[1]||y<Y[0]||y>Y[1])continue;
@@ -322,7 +322,7 @@ function run(){
       key=$('fx').value.replace(/\s/g,'');
       roots=solve1(c,a,b,log);plot1(c,a,b,roots);
             head=`f(x) = ${pstr(c)}. Found ${roots.length} root${roots.length===1?'':'s'}`+'.';
-      $('out').innerHTML=roots.length?`<table><tr><th>x</th><th>type</th><th>bisect</th><th>Newton</th><th>εa</th></tr>${roots.map(r=>`<tr><td class="mono">${fmt(r.x)}</td><td>${r.type}</td><td>${r.nb}</td><td>${r.nn}</td><td>${r.exact?'exact':r.ea==null?'abs':r.ea.toPrecision(2)+'%'}</td></tr>`).join('')}</table>`:'';
+      $('out').innerHTML=roots.length?`<table><tr><th>x</th><th>type</th><th>bisection</th><th>Newton</th><th>error</th></tr>${roots.map(r=>`<tr><td class="mono">${fmt(r.x)}</td><td>${r.type}</td><td>${r.nb}</td><td>${r.nn}</td><td>${r.exact?'exact':r.ea==null?'&lt;0.000001':r.ea.toPrecision(2)+'%'}</td></tr>`).join('')}</table>`:'';
     }else{
       const F1=parse($('f1').value,['x','y']),F2=parse($('f2').value,['x','y']);
       const X=[num('xa'),num('xb')],Y=[num('ya'),num('yb')];
@@ -330,7 +330,7 @@ function run(){
       key=$('f1').value+'|'+$('f2').value;
       roots=solve2(F1,F2,X,Y,log);plot2(F1,F2,X,Y,roots);
       head=`Found ${roots.length} root${roots.length===1?'':'s'} in the window.`;
-      $('out').innerHTML=roots.length?`<table><tr><th>x</th><th>y</th><th>bisect</th><th>Newton</th><th>εa</th></tr>${roots.map(r=>`<tr><td class="mono">${fmt(r.x)}</td><td class="mono">${fmt(r.y)}</td><td>${r.nb}</td><td>${r.nn}</td><td>${r.ea==null?'abs':r.ea.toPrecision(2)+'%'}</td></tr>`).join('')}</table>`:'';
+      $('out').innerHTML=roots.length?`<table><tr><th>x</th><th>y</th><th>bisection</th><th>Newton</th><th>error</th></tr>${roots.map(r=>`<tr><td class="mono">${fmt(r.x)}</td><td class="mono">${fmt(r.y)}</td><td>${r.nb}</td><td>${r.nn}</td><td>${r.ea==null?'&lt;0.000001':r.ea.toPrecision(2)+'%'}</td></tr>`).join('')}</table>`:'';
     }
     if(key!==lastKey){tries=0;lastKey=key;}
     if(roots.length){tries=0;setMsg(head,'good');}

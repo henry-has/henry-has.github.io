@@ -1,6 +1,6 @@
 # Two-variable root finder: bisection on grid cells to narrow, then Newton-Raphson.
 
-ES = 1.0         # stop when approximate error is below 1 %
+MAX_ERROR = 1.0  # stop when the error is below 1 %
 GRID = 20        # window is cut into GRID x GRID cells
 BISECTIONS = 3   # bisection steps before switching to Newton
 
@@ -31,8 +31,8 @@ def bisect(f1, f2, cell):
 
 def small_error(new, old):
     if abs(new) > 1e-3:
-        return abs((new - old) / new) * 100 < ES
-    return abs(new - old) < 1e-6   # root is near zero: use absolute error
+        return abs((new - old) / new) * 100 < MAX_ERROR
+    return abs(new - old) < 1e-6   # root is near zero: stop when the change is tiny
 
 
 def newton(f1, f2, x, y):

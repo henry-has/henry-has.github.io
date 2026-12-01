@@ -1,6 +1,6 @@
 # Single-variable root finder: bisection to narrow, then Newton-Raphson.
 
-ES = 1.0         # stop when approximate error is below 1 %
+MAX_ERROR = 1.0  # stop when the error is below 1 %
 STEPS = 200      # how many pieces the search window is cut into
 BISECTIONS = 3   # bisection steps before switching to Newton
 
@@ -27,9 +27,9 @@ def newton(g, x):
             break
         x_new = x - g(x) / slope
         if abs(x_new) > 1e-3:
-            done = abs((x_new - x) / x_new) * 100 < ES
+            done = abs((x_new - x) / x_new) * 100 < MAX_ERROR
         else:
-            done = abs(x_new - x) < 1e-6   # root is near zero: use absolute error
+            done = abs(x_new - x) < 1e-6   # root is near zero: stop when the change is tiny
         x = x_new
         if done:
             break
