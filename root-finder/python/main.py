@@ -41,9 +41,9 @@ def run_single():
         print(f'  x = {x:.6g}  ({kind})')
 
     xs = np.linspace(a, b, 500)
-    plt.plot(xs, f(xs), label=f'f(x) = {text}')
+    plt.plot(xs, f(xs), color='C0', label=f'f(x) = {text}')
     plt.axhline(0, color='gray')
-    plt.plot([x for x, k in roots], [0] * len(roots), 'ro', label='roots')
+    plt.plot([x for x, k in roots], [0] * len(roots), 'o', color='C1', label='roots')
     plt.legend()
     plt.show()
 
@@ -66,9 +66,9 @@ def run_two():
         print(f'  (x, y) = ({x:.6g}, {y:.6g})')
 
     X, Y = np.meshgrid(np.linspace(xa, xb, 300), np.linspace(ya, yb, 300))
-    plt.contour(X, Y, f1(X, Y), levels=[0], colors='blue')
-    plt.contour(X, Y, f2(X, Y), levels=[0], colors='orange')
-    plt.plot([x for x, y in roots], [y for x, y in roots], 'ro')
+    plt.contour(X, Y, f1(X, Y), levels=[0], colors='C0')
+    plt.contour(X, Y, f2(X, Y), levels=[0], colors='C1')
+    plt.plot([x for x, y in roots], [y for x, y in roots], 'o', color='C2')
     plt.title(f'{text1}  (blue)    {text2}  (orange)')
     plt.gca().set_aspect('equal')
     plt.show()
