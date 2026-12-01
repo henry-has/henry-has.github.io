@@ -97,9 +97,9 @@ footer{color:var(--ink-3);font-size:11px;border-top:1px solid var(--line);paddin
 </div>
 
 <footer>
+  <b>How it works.</b> Brackets come from scanning the window: single variable checks 200 steps for a sign change in f (crossing root) or in f′ with f ≈ 0 (touching, repeated root); two variables checks a 20×20 grid for cells where both equations change sign across the corners.
+  Each bracket gets 3 bisection steps, then Newton-Raphson until |Δ/new| &lt; 1% (or |Δ| &lt; 1e-6 near zero). No roots? Change the window, up to 3 tries.
   Write <span class="mono">^</span> for powers; <span class="mono">2x</span> and <span class="mono">(x-1)(x+2)</span> work. Two-variable mode also takes sin, cos, tan, exp, ln, log, sqrt, abs, pi, e.
-  Stop rule: approximate error |Δ/new| &lt; 1%, or |Δ| &lt; 1e-6 when the root is near zero.
-  If nothing is found, change the window and try again (3 tries).
 </footer>
 </div>
 
@@ -164,88 +164,75 @@ const done=(xn,xo)=>{const e=errPct(xn,xo);return e===null?Math.abs(xn-xo)<ABS:e
 const num=id=>{const v=+$(id).value;if(!isFinite(v)||$(id).value.trim()==='')throw Error('Window limits must be numbers');return v;};
 
 /* ---------- single variable ----------
-   Repeated roots don't cross the axis, so bisection on f misses them.
-   Instead search u(x)=f/f', which has a simple, sign-changing root at every root of f
-   (any multiplicity). Bisect u NBIS times inside each bracket, then Newton on u:
-   x ← x − u/u',  u' = 1 − f·f''/f'^2. Poles of u (f'=0, f≠0) are rejected by checking f. */
+   1. Scan the window in N equal steps.
+   2. f changes sign between two points  -> a crossing root is in that step.
+      f' changes sign between two points -> a turning point is in that step;
+      if f is ~0 at that turning point, the curve touches the axis (repeated root).
+   3. In each bracket: bisect NBIS times, then Newton-Raphson to 1%. */
 function solve1(c,a,b,log){
   const d1=pder(c),d2=pder(d1);
   const f=x=>pval(c,x),fp=x=>pval(d1,x),fpp=x=>pval(d2,x);
-  const u=x=>{const g=fp(x);return g===0?(f(x)===0?0:NaN):f(x)/g;};
-  const scale=c.reduce((s,k)=>s+Math.abs(k),0)*Math.max(1,Math.abs(a),Math.abs(b))**(c.length-1);
-  const roots=[],N=400,h=(b-a)/N;
-  let x0=a,u0=u(a);
-  for(let k=1;k<=N;k++){
-    const x1=a+k*h,u1=u(x1);
-    let lo=null,hi=null;
-    if(f(x0)===0&&k===1)roots.push(refine1(x0,x0,x0));
-    if(f(x1)===0)roots.push(refine1(x1,x1,x1));
-    else if(isFinite(u0)&&isFinite(u1)&&u0*u1<0){lo=x0;hi=x1;roots.push(refine1(lo,hi));}
-    x0=x1;u0=u1;
-  }
-  function refine1(lo,hi,exact){
-    if(exact!==undefined){log.push(`exact root on scan grid: x=${fmt(exact)}`);return{x:exact,nb:0,nn:0,ea:0,exact:true};}
-    log.push(`bracket [${fmt(lo)}, ${fmt(hi)}]`);
-    let nb=0;for(;nb<NBIS;nb++){const m=(lo+hi)/2;log.push(`  bisect ${nb+1}: x=${fmt(m)}  u=${fmt(u(m))}`);if(u(lo)*u(m)<=0)hi=m;else lo=m;}
+  const tol=1e-6*c.reduce((s,k)=>s+Math.abs(k),0)*Math.max(1,Math.abs(a),Math.abs(b))**(c.length-1);
+  function find(g,gp,lo,hi){                       // bisection, then Newton, on g
+    let nb=0;for(;nb<NBIS;nb++){const m=(lo+hi)/2;log.push(`  bisect ${nb+1}: x=${fmt(m)}`);if(g(lo)*g(m)<=0)hi=m;else lo=m;}
     let x=(lo+hi)/2,nn=0,ea=null;
-    for(;nn<MAXNR;nn++){
-      const g=fp(x);if(g===0)break;
-      const du=1-f(x)*fpp(x)/(g*g),xn=x-u(x)/du;
-      ea=errPct(xn,x);log.push(`  newton ${nn+1}: x=${fmt(xn)}  ea=${ea===null?'|Δ| '+Math.abs(xn-x).toExponential(1):ea.toPrecision(3)+'%'}`);
-      const ok=done(xn,x);x=xn;if(ok){nn++;break;}
+    while(nn<MAXNR&&gp(x)!==0){
+      const xn=x-g(x)/gp(x);nn++;ea=errPct(xn,x);
+      log.push(`  newton ${nn}: x=${fmt(xn)}  ea=${ea===null?'|Δ| '+Math.abs(xn-x).toExponential(1):ea.toPrecision(3)+'%'}`);
+      const ok=done(xn,x);x=xn;if(ok)break;
     }
-    if(Math.abs(f(x))>1e-6*scale){log.push('  rejected: f≠0 here (turning point, not a root)');return null;}
     return{x,nb,nn,ea};
   }
-  // dedupe + multiplicity (count derivatives that vanish at the root)
+  const roots=[],N=200,h=(b-a)/N;
+  for(let k=0;k<N;k++){
+    const x0=a+k*h,x1=x0+h;
+    if(f(x0)===0){roots.push({x:x0,nb:0,nn:0,ea:0,exact:true,type:'crosses'});continue;}
+    if(f(x0)*f(x1)<0){log.push(`f changes sign in [${fmt(x0)}, ${fmt(x1)}]`);roots.push({...find(f,fp,x0,x1),type:'crosses'});}
+    if(fp(x0)*fp(x1)<0){
+      log.push(`f' changes sign in [${fmt(x0)}, ${fmt(x1)}] (turning point)`);
+      const r=find(fp,fpp,x0,x1);
+      if(Math.abs(f(r.x))<tol)roots.push({...r,type:'touches'});else log.push('  f ≠ 0 here, not a root');
+    }
+  }
+  if(f(b)===0)roots.push({x:b,nb:0,nn:0,ea:0,exact:true,type:'crosses'});
   const out=[];
-  for(const r of roots){if(!r||r.x<a-1e-9||r.x>b+1e-9)continue;
-    if(out.some(o=>Math.abs(o.x-r.x)<1e-6*Math.max(1,Math.abs(r.x))))continue;out.push(r);}
-  for(const r of out){let m=0,p=c;
-    // polish for multiplicity check only
-    let x=r.x;for(let i=0;i<20;i++){const g=fp(x);if(!g)break;const dx=u(x)/(1-f(x)*fpp(x)/(g*g));x-=dx;if(Math.abs(dx)<1e-15*Math.max(1,Math.abs(x)))break;}
-    while(p.length>1){const sc=p.reduce((s,k)=>s+Math.abs(k),0)*Math.max(1,Math.abs(x))**(p.length-1);if(Math.abs(pval(p,x))>1e-7*sc)break;m++;p=pder(p);}
-    r.m=Math.max(1,m);}
+  for(const r of roots)if(!out.some(o=>Math.abs(o.x-r.x)<1e-3*Math.max(1,Math.abs(r.x))))out.push(r);
   return out.sort((p,q)=>p.x-q.x);
 }
 
 /* ---------- two variables ----------
-   Grid the window into cells; keep cells where both f1 and f2 change sign.
-   In each, split into quadrants NBIS times (keep the quadrant where both still change sign,
-   smallest |F| at its centre), then Newton-Raphson with a finite-difference Jacobian. */
+   1. Split the window into a G×G grid of cells.
+   2. A cell is a bracket if f1 and f2 each change sign across its 4 corners.
+   3. Bisect NBIS times (keep the quarter that is still a bracket), then
+      Newton-Raphson with a finite-difference Jacobian to 1%. */
 function solve2(F1,F2,X,Y,log){
   const f1=(x,y)=>ev(F1,{x,y}),f2=(x,y)=>ev(F2,{x,y});
-  const both=(x0,x1,y0,y1)=>{let a1=Infinity,b1=-Infinity,a2=Infinity,b2=-Infinity;
-    for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const x=x0+(x1-x0)*i/4,y=y0+(y1-y0)*j/4,p=f1(x,y),q=f2(x,y);
-      if(!isFinite(p)||!isFinite(q))continue;a1=Math.min(a1,p);b1=Math.max(b1,p);a2=Math.min(a2,q);b2=Math.max(b2,q);}
-    return a1<=0&&b1>=0&&a2<=0&&b2>=0;};
-  const mag=(x,y)=>Math.hypot(f1(x,y),f2(x,y));
-  const G=16,hx=(X[1]-X[0])/G,hy=(Y[1]-Y[0])/G,found=[];
+  const changes=(f,x0,x1,y0,y1)=>{const v=[f(x0,y0),f(x1,y0),f(x0,y1),f(x1,y1)];return Math.min(...v)<=0&&Math.max(...v)>=0;};
+  const bracket=(x0,x1,y0,y1)=>changes(f1,x0,x1,y0,y1)&&changes(f2,x0,x1,y0,y1);
+  const G=20,hx=(X[1]-X[0])/G,hy=(Y[1]-Y[0])/G,found=[];
   for(let i=0;i<G;i++)for(let j=0;j<G;j++){
     let x0=X[0]+i*hx,x1=x0+hx,y0=Y[0]+j*hy,y1=y0+hy;
-    if(!both(x0,x1,y0,y1))continue;
+    if(!bracket(x0,x1,y0,y1))continue;
     const L=[`cell x[${fmt(x0)}, ${fmt(x1)}] y[${fmt(y0)}, ${fmt(y1)}]`];
     let nb=0;
     for(;nb<NBIS;nb++){
       const xm=(x0+x1)/2,ym=(y0+y1)/2;
-      const q=[[x0,xm,y0,ym],[xm,x1,y0,ym],[x0,xm,ym,y1],[xm,x1,ym,y1]].filter(b=>both(...b));
-      if(!q.length)break;
-      q.sort((p,r)=>mag((p[0]+p[1])/2,(p[2]+p[3])/2)-mag((r[0]+r[1])/2,(r[2]+r[3])/2));
-      [x0,x1,y0,y1]=q[0];L.push(`  bisect ${nb+1}: centre (${fmt((x0+x1)/2)}, ${fmt((y0+y1)/2)})`);
+      const q=[[x0,xm,y0,ym],[xm,x1,y0,ym],[x0,xm,ym,y1],[xm,x1,ym,y1]].find(c=>bracket(...c));
+      if(!q)break;[x0,x1,y0,y1]=q;L.push(`  bisect ${nb+1}: centre (${fmt((x0+x1)/2)}, ${fmt((y0+y1)/2)})`);
     }
     let x=(x0+x1)/2,y=(y0+y1)/2,nn=0,ok=false,ea=null;
-    for(;nn<MAXNR;nn++){
-      const p=f1(x,y),q=f2(x,y),hh=1e-6*Math.max(1,Math.abs(x),Math.abs(y));
-      const a=(f1(x+hh,y)-f1(x-hh,y))/(2*hh),b=(f1(x,y+hh)-f1(x,y-hh))/(2*hh);
-      const c=(f2(x+hh,y)-f2(x-hh,y))/(2*hh),d=(f2(x,y+hh)-f2(x,y-hh))/(2*hh);
-      const det=a*d-b*c;if(!isFinite(det)||Math.abs(det)<1e-14){L.push('  Jacobian singular, stop');break;}
-      const xn=x-(d*p-b*q)/det,yn=y-(a*q-c*p)/det;
-      const ex=errPct(xn,x),ey=errPct(yn,y);ea=Math.max(ex??0,ey??0);
-      L.push(`  newton ${nn+1}: (${fmt(xn)}, ${fmt(yn)})  ea=${ea.toPrecision(3)}%`);
-      ok=done(xn,x)&&done(yn,y);x=xn;y=yn;if(ok){nn++;break;}
+    while(nn<MAXNR){
+      const p=f1(x,y),q=f2(x,y),d=1e-6*Math.max(1,Math.abs(x),Math.abs(y));
+      const J11=(f1(x+d,y)-f1(x-d,y))/(2*d),J12=(f1(x,y+d)-f1(x,y-d))/(2*d);
+      const J21=(f2(x+d,y)-f2(x-d,y))/(2*d),J22=(f2(x,y+d)-f2(x,y-d))/(2*d);
+      const det=J11*J22-J12*J21;if(!isFinite(det)||Math.abs(det)<1e-14){L.push('  Jacobian singular, stop');break;}
+      const xn=x-(J22*p-J12*q)/det,yn=y-(J11*q-J21*p)/det;nn++;
+      ea=Math.max(errPct(xn,x)??0,errPct(yn,y)??0);
+      L.push(`  newton ${nn}: (${fmt(xn)}, ${fmt(yn)})  ea=${ea.toPrecision(3)}%`);
+      ok=done(xn,x)&&done(yn,y);x=xn;y=yn;if(ok)break;
     }
-    if(!ok||mag(x,y)>1e-6||x<X[0]-1e-9||x>X[1]+1e-9||y<Y[0]-1e-9||y>Y[1]+1e-9)continue;
-    if(found.some(r=>Math.hypot(r.x-x,r.y-y)<1e-4*Math.max(1,Math.hypot(x,y))))continue;
+    if(!ok||Math.hypot(f1(x,y),f2(x,y))>1e-3||x<X[0]||x>X[1]||y<Y[0]||y>Y[1])continue;
+    if(found.some(r=>Math.hypot(r.x-x,r.y-y)<1e-3*Math.max(1,Math.hypot(x,y))))continue;
     log.push(...L);found.push({x,y,nb,nn,ea});
   }
   return found.sort((p,q)=>p.x-q.x||p.y-q.y);
@@ -334,9 +321,8 @@ function run(){
       const a=num('a'),b=num('b');if(!(b>a))throw Error('"to" must be greater than "from"');
       key=$('fx').value.replace(/\s/g,'');
       roots=solve1(c,a,b,log);plot1(c,a,b,roots);
-      const tot=roots.reduce((s,r)=>s+r.m,0);
-      head=`f(x) = ${pstr(c)}. Found ${roots.length} root${roots.length===1?'':'s'}`+(tot<deg?`; the other ${deg-tot} of ${deg} are complex or outside [${fmt(a)}, ${fmt(b)}].`:'.');
-      $('out').innerHTML=roots.length?`<table><tr><th>x</th><th>mult.</th><th>bisect</th><th>Newton</th><th>εa</th></tr>${roots.map(r=>`<tr><td class="mono">${fmt(r.x)}</td><td>${r.m}</td><td>${r.nb}</td><td>${r.nn}</td><td>${r.exact?'exact':r.ea==null?'abs':r.ea.toPrecision(2)+'%'}</td></tr>`).join('')}</table>`:'';
+            head=`f(x) = ${pstr(c)}. Found ${roots.length} root${roots.length===1?'':'s'}`+'.';
+      $('out').innerHTML=roots.length?`<table><tr><th>x</th><th>type</th><th>bisect</th><th>Newton</th><th>εa</th></tr>${roots.map(r=>`<tr><td class="mono">${fmt(r.x)}</td><td>${r.type}</td><td>${r.nb}</td><td>${r.nn}</td><td>${r.exact?'exact':r.ea==null?'abs':r.ea.toPrecision(2)+'%'}</td></tr>`).join('')}</table>`:'';
     }else{
       const F1=parse($('f1').value,['x','y']),F2=parse($('f2').value,['x','y']);
       const X=[num('xa'),num('xb')],Y=[num('ya'),num('yb')];
