@@ -37,11 +37,13 @@ const DEMOS=[
   blurb:'Geometry skews current. Find the busiest cell.',
   lesson:'The busiest cell sets the pack\'s thermal limit and lifetime.'},
  {id:'uturn',learn:1,lesson:'A split group can share current better than a compact one.',name:'U-Turn',S:6,P:2,grid:true,cells:fromGrid(['#..#','#..#','#..#','#..#','####']),
-  blurb:'Groups need not be contiguous. Splitting costs a little, and less in packs with more series groups.'},
+  blurb:'Groups need not be contiguous.'},
  {id:'wedgejr',name:'Wedge Jr',S:9,P:4,cells:fromRows([8,7,6,5,4,3,2,1])},
  {id:'wedge',name:'Wedge',S:14,P:6,cells:fromRows([13,12,12,10,9,7,6,5,4,3,2,1])},
  {id:'hive',name:'Hive',S:9,P:4,cells:hexagon(3,0)},
  {id:'para3',name:'Parallelogram',S:15,P:4,cells:fromRows([10,10,10,10,10,10],r=>r/2)},
+ {id:'bevo',name:'Bevo',S:9,P:7,cells:fromDW(["o o                               o o", "   o o                         o o", "      o o       o o o       o o", "         o o o o o o o o o o", "          o o o o o o o o o", "         o o o o o o o o o o", "              o o o o o", "               o o o o", "                o o o", "                 o o", "                o o o", "                 o o"]),
+  blurb:'Hook \'em. Long horns, long current paths.'},
 ];
 
 /* ---------- daily ---------- */
