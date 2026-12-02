@@ -270,13 +270,12 @@ button.txt.on{color:var(--crit);background:transparent}
 <div class="modal" id="bdm"><div class="sheet" id="bdSheet"></div></div>
 <div class="modal" id="modal"><div class="sheet">
   <h2>Spotweld</h2>
-  <p class="lead">A battery packaging puzzle. Weld cylindrical cells into a pack so current flows through it easily and evenly. Lower mΩ is better.</p>
+  <p class="lead">Package cells into a battery pack. Get the lowest resistance (mΩ).</p>
   <ol>
-    <li>Split the cells into <b>S groups of P cells</b>. 10S4P means 10 groups of 4. Cells in a group are in parallel; groups are in series, S1 → S2 → S3 …</li>
-    <li><b>Left-click or drag</b> to add cells to the highlighted group. When it's full you move to the next. Click a group in the series chain to go back to it.</li>
-    <li><b>Right-click or drag</b> to erase. On a phone, tap a cell of the highlighted group to remove it (drag to remove more). Ctrl Z undoes.</li>
-    <li>Touching cells get a strip. Each group must touch the one before it. More strips between groups is better; hot strips glow.</li>
-    <li>★ finish · ★★ within 5% of par · ★★★ beat par.</li>
+    <li>Split the cells into <b>S groups of P</b>. 10S4P → 10 groups of 4.</li>
+    <li>Each group must touch the one before it. More contact between groups is better.</li>
+    <li><b>Click or drag</b> to place cells. To erase, right-click or drag starting on a placed cell.</li>
+    <li>Beat par for ★★★.</li>
   </ol>
   <button class="btn primary" id="go" type="button">Got it</button>
 </div></div>
