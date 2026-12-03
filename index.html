@@ -3,15 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>henry-has</title>
+<title>Henry Haskins</title>
 <style>
-body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#111;background:#fff}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#111;background:#fff}
 @media (prefers-color-scheme: dark){body{color:#eee;background:#161616}a{color:#6aa5ef}}
 h1{font-size:20px}
+.hero{display:flex;background:#1a1a1a;color:#ddd;border-radius:6px;overflow:hidden;margin-bottom:32px}
+.hero img{width:42%;object-fit:cover;display:block}
+.hero div{padding:28px;align-self:center}
+.hero h2{font-size:30px;line-height:1.1;margin:0 0 6px;color:#fff}
+.hero .sub{font-size:17px;color:#bbb;margin:0 0 20px}
+.hero p{margin:4px 0}
+.hero a{color:#ddd}
+@media (max-width:560px){.hero{flex-direction:column}.hero img{width:100%;aspect-ratio:1;object-position:top}}
 li{margin:6px 0}
 </style>
 </head>
 <body>
+<header class="hero">
+<img src="me.jpg" alt="Henry with a young visitor in the Longhorn Racing car">
+<div>
+<h2>Henry Haskins</h2>
+<p class="sub">Mechanical Engineering Portfolio</p>
+<p>UT Austin · Mechanical Engineering · December 2028</p>
+<p>Longhorn Racing Formula SAE Electric</p>
+<p><a href="mailto:henrylockehaskins@gmail.com">henrylockehaskins@gmail.com</a></p>
+</div>
+</header>
 <h1>Projects</h1>
 <ul>
 <li><a href="hv-battery-module-2027/">2027 High-Voltage Battery Module</a>: Designed custom laser-cut nickel busbars and low-profile current collectors around cell geometry, current-path sizing, electrical safety, and packaging constraints.</li>
