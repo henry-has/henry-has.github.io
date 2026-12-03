@@ -758,7 +758,7 @@ function lbPodium(list,me){if(!list.length)return '';const slot=[1,0,2],h=[64,88
   return `<div class="pod">${slot.map((i,k)=>{const e=list[i];if(!e)return '<div class="pc"></div>';const m=me&&e.name.toLowerCase()===me?' me':'';
     return `<div class="pc${m}"><div class="pn">${esc(e.name)}</div><div class="ps">${fmt(e.score,2)} mΩ</div><div class="pb" style="height:${h[k]}px"><span>${i+1}</span></div></div>`;}).join('')}</div>`;}
 function lbRows(list,me,pr){
-  me=(me||'').toLowerCase();lbList=list;const seeAll=lbSubbed.has(L.id)||!!store.get('lbsub:'+L.id,0);let out='',parDone=pr==null;
+  me=(me||'').toLowerCase();lbList=list;const seeAll=lbSubbed.has(L.id)||!!store.get('lbsub:'+L.id,0)||(!!me&&list.some(e=>e.name.toLowerCase()===me));let out='',parDone=pr==null;
   list.forEach((e,i)=>{if(!parDone&&e.score>pr){out+=`<div class="lbpar">par ${fmt(pr,2)}</div>`;parDone=true;}
     const m=me&&e.name.toLowerCase()===me?' me':'',a=unLay(e.layout),ok=a.length===L.cells.length;
     out+=`<span class="${m.trim()}">${i+1}</span><span class="n${m}">${esc(e.name)}<small>${lbDate(e.t)}</small></span><span class="${m.trim()}">${fmt(e.score,2)} mΩ</span>${ok?(seeAll?`<button class="pv" type="button" data-k="${i}" title="View ${esc(e.name)}'s layout">${lbThumb(a)}</button>`:`<span class="pv lock" title="Submit a layout to see others' layouts">${lbThumb(a)}</span>`):'<span></span>'}`;});
