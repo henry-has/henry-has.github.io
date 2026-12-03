@@ -24,6 +24,8 @@ function axial(q,r){return {x:q+r/2,y:r*SQ3/2};}
 function hexagon(R,hole=-1){const c=[];for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++){const d=Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));if(d<=R&&d>hole)c.push(axial(q,r));}return c;}
 
 const DEMOS=[
+ {id:'firstweld',name:'First Weld',S:3,P:1,grid:true,optimal:true,learn:1,cells:fromGrid(['###']),
+  blurb:'Series groups pass current on, S1 → S2 → S3.'},
  {id:'pairs',name:'Pairs',S:3,P:2,grid:true,optimal:true,learn:1,cells:fromGrid(['###','###']),
   blurb:'Parallel cells share current; series groups pass it on, S1 → S2 → S3.',
   lesson:'Series adds voltage, parallel splits current.'},
@@ -33,9 +35,6 @@ const DEMOS=[
  {id:'neck',name:'Neck',S:6,P:3,learn:1,cells:fromDW(['o o o     o o o',' o o o o o o','o o o     o o o']),
   blurb:'Full pack current crosses the narrowest link.',
   lesson:'Fewer strips per link means more heat per strip. Spend the neck on series links.'},
- {id:'corner',name:'Corner',S:8,P:2,grid:true,learn:1,cells:fromGrid(['##....','##....','######','######']),
-  blurb:'Geometry skews current. Find the busiest cell.',
-  lesson:'The busiest cell sets the pack\'s thermal limit and lifetime.'},
  {id:'uturn',learn:1,lesson:'A split group can share current better than a compact one.',name:'U-Turn',S:6,P:2,grid:true,cells:fromGrid(['#..#','#..#','#..#','#..#','####']),
   blurb:'Groups need not be contiguous.'},
  {id:'wedgejr',name:'Wedge Jr',S:9,P:4,cells:fromRows([8,7,6,5,4,3,2,1])},
@@ -157,9 +156,33 @@ function gauss(A,b,n){
   return x;
 }
 
+/* ---------- weekly challenge: one pack per ISO week, same for everyone. Hand-picked weeks first, else generated ---------- */
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  const y=t.getUTCFullYear();return {y,w:Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)};}
+const WEEK=(()=>{const d=new Date(),{y,w}=isoWeek(d);return {y,w,end:new Date(d.getFullYear(),d.getMonth(),d.getDate()+(8-(d.getDay()||7)))};})();
+const weekDates=(()=>{const f=d=>(d.getMonth()+1)+'/'+d.getDate(),e=new Date(WEEK.end-864e5),s=new Date(WEEK.end-7*864e5);return f(s)+' – '+f(e);})();
+const weekLeft=()=>{const ms=WEEK.end-Date.now(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);return dd>0?`${dd}d ${hh}h left`:`${hh}h left`;};
+const WEEKLY_PICKS={
+  '2026-49':{name:'Fish',S:13,P:5,rows:[" o o       o o o o","o o o     o o o o o o"," o o o o o o o o o o o","o o o o o o o o o o o o"," o o o o o o o o o o o","o o o     o o o o o o"," o o       o o o o o"]},
+};
+function weekLevel(y,w){const id=`week${y}-${w}`,pk=WEEKLY_PICKS[y+'-'+w];
+  if(pk)return {id,weekly:1,name:pk.name,S:pk.S,P:pk.P,cells:fromDW(pk.rows)};
+  const rnd=rng32(hashStr('spotweld-week-'+y+'-'+w));
+  const S=8+Math.floor(rnd()*7),P=3+Math.floor(rnd()*4),n=S*P;
+  const NAMES=['Comet','Anvil','Delta','Ember','Harbor','Kettle','Lantern','Magnet','Orbit','Quarry','Rivet','Summit','Tundra','Vortex','Wren','Atlas'];
+  const key=(q,r)=>q+','+r,on=new Set([key(0,0)]),D=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+  const stretch=0.5+rnd()*1.5;
+  while(on.size<n){const fr=new Map();for(const k of on){const [q,r]=k.split(',').map(Number);for(const [a,b] of D){const kk=key(q+a,r+b);if(!on.has(kk))fr.set(kk,(fr.get(kk)||0)+1);}}
+    let tot=0;const ws=[...fr].map(([k,c])=>{const [q,r]=k.split(',').map(Number);const v=Math.pow(c,2.2)/(1+Math.abs(r)*stretch*0.15);tot+=v;return [k,v];});
+    let x=rnd()*tot;for(const [k,v] of ws){x-=v;if(x<=0){on.add(k);break;}}}
+  return {id,weekly:1,name:NAMES[Math.floor(rnd()*NAMES.length)],S,P,cells:[...on].map(k=>{const [q,r]=k.split(',').map(Number);return axial(q,r);})};}
+DEMOS.push(Object.assign(weekLevel(WEEK.y,WEEK.w),{blurb:`Weekly challenge, ${weekDates}. A new pack every Monday; this board closes in ${weekLeft()}.`}));
 
 const CACHE={};
-const level=id=>{if(!CACHE[id]){const d=DEMOS.find(x=>x.id===id);if(!d)return null;CACHE[id]=prepLevel(JSON.parse(JSON.stringify(d)));}return CACHE[id];};
+const WK=/^week(\d{4})-(\d{1,2})$/;
+// weekly boards: any week can be read; only this week (±1 for time zones) takes submissions
+const weekOpen=id=>{const m=WK.exec(id);if(!m)return true;const n=new Date(),k=d=>{const w=isoWeek(d);return w.y*53+w.w;},x=+m[1]*53+ +m[2];return [-1,0,1].some(o=>k(new Date(n.getTime()+o*864e5))===x);};
+const level=id=>{if(!CACHE[id]){const m=WK.exec(id),d=m?(+m[2]>=1&&+m[2]<=53?weekLevel(+m[1],+m[2]):null):DEMOS.find(x=>x.id===id);if(!d)return null;CACHE[id]=prepLevel(JSON.parse(JSON.stringify(d)));}return CACHE[id];};
 const H={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type','content-type':'application/json'};
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:H});
 const top=(list,n)=>list.slice(0,n).map(e=>({name:e.name,score:e.score,layout:e.layout,t:e.t}));
@@ -171,7 +194,8 @@ export default {
     if(req.method==='GET'&&url.pathname==='/board'){
       const id=url.searchParams.get('level')||'';if(!level(id))return json({error:'unknown level'},400);
       const list=JSON.parse(await env.LB.get('lb:'+id)||'[]');
-      return json({list:top(list,20),total:list.length});
+      const nm=(url.searchParams.get('name')||'').trim().replace(/\s+/g,' ').toLowerCase(),me=nm?list.find(e=>e.name.toLowerCase()===nm)||null:null;
+      return json({list:top(list,20),total:list.length,me});
     }
     if(req.method==='POST'&&url.pathname==='/submit'){
       const ip=req.headers.get('cf-connecting-ip')||'x',rk='rl:'+ip,n=+(await env.LB.get(rk)||0);
@@ -179,6 +203,7 @@ export default {
       await env.LB.put(rk,String(n+1),{expirationTtl:60});
       let b;try{b=await req.json();}catch(e){return json({error:'bad request'},400);}
       const id=String(b.level||''),L=level(id);if(!L)return json({error:'unknown level'},400);
+      if(!weekOpen(id))return json({error:'This weekly challenge has closed.'},400);
       const name=String(b.name||'').trim().replace(/\s+/g,' ');
       if(!/^[\p{L}\p{N} _.'-]{1,24}$/u.test(name))return json({error:'Use 1 to 24 letters, numbers, spaces, or . _ \' -'},400);
       const lay=String(b.layout||'');

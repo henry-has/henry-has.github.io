@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -174,12 +174,25 @@ button.txt.bdbtn{padding:0;text-align:left;letter-spacing:.08em;text-transform:u
 .wrap{max-width:1040px;gap:14px;padding-top:22px}
 header{align-items:baseline}
 h1{font-size:20px;font-weight:600}
+.tabs.lvbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;padding:6px 0 8px}
+.lvbar .lvA{border:1px solid var(--line);border-radius:0;width:30px;height:30px;padding:0;margin:0;color:var(--ink);font-size:16px;line-height:1}
+.lvbar .lvA:disabled{color:var(--line);cursor:default}
+.lvbar .lvN{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lvbar .lvI{font-size:11px;font-weight:400;color:var(--ink-3);margin-right:8px;letter-spacing:.04em}
+.lvbar .lock{font-size:11px;color:var(--ink-3);margin-left:auto;white-space:nowrap}
+.clrnext{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.iso{width:100%;height:340px;display:block;touch-action:none;cursor:grab;background:var(--stage);border:1px solid var(--line)}
+.isoctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink-3)}
+.isoctl input{width:120px;vertical-align:middle}
+.isoctl label{display:flex;align-items:center;gap:6px}
+.isoleg{font-size:12px;color:var(--ink-2);margin:8px 0 0;line-height:1.45}
 .tabs{display:flex;flex-wrap:wrap;gap:0 22px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:-4px;scrollbar-width:none}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ink-3);font-size:14px;padding:8px 0 9px;white-space:nowrap;margin-bottom:-1px}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
 .tabs .cfg{font-size:11px;color:var(--ink-3);margin-left:5px;font-weight:400}
 .tabs .sec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);align-self:center;width:62px;margin-right:-10px;white-space:nowrap}
+.tabs .wkl{margin-left:auto;align-self:center;font-size:11px;letter-spacing:.04em;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
 .tabs .div{flex-basis:100%;height:0}
 .tabs .num{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid var(--line);font-size:10px;margin-right:6px;color:var(--ink-3)}
 .tabs button[aria-current="true"] .num{border-color:var(--ink);color:var(--ink)}
@@ -203,7 +216,16 @@ button.txt.on{color:var(--crit);background:transparent}
 .score2 .stars{font-size:16px}
 .score2 .d{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .score2 .d b{color:var(--ink-2);font-weight:600}
+.sheet.wide{max-width:min(980px,96vw);width:100%}
+.mkbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.mkbar label{font-size:13px;color:var(--ink-2);display:flex;gap:4px;align-items:center}
+.mkbar input[type=radio]{width:auto;padding:0;margin:0}
+.mkn{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;margin-left:auto}
+.mkbar input[id=mkName]{width:10em}
+.mkg{width:100%;height:auto;max-height:62vh;display:block;touch-action:none;cursor:crosshair;user-select:none}
+.mkcode{width:100%;font:12px ui-monospace,Menlo,monospace;color:var(--ink-2);background:var(--stage);border:1px solid var(--line);padding:6px;resize:vertical;box-sizing:border-box}
 .chain2{display:grid;align-items:center;--kw:34px}
+.chain2.many{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:4px}.chain2.many .k{display:none}
 @media (max-width:700px){.chain2{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))!important;gap:4px}.chain2 .k{display:none}.chain2 .g{font-size:12px}}
 .chain2 .g{border:1px solid var(--line);background:var(--bg);padding:6px 4px 7px;display:grid;gap:5px;cursor:pointer;font-size:12px;font-weight:600;text-align:center;border-radius:0;color:var(--ink-2)}
 .chain2 .g .f{height:4px;background:var(--stage);display:block;position:relative;overflow:hidden}
@@ -259,7 +281,7 @@ button.txt.on{color:var(--crit);background:transparent}
 
   <div class="tools2">
     <div class="edit"><button class="txt pri" id="submitBtn" type="button" hidden>Submit score</button><button class="txt" id="undoBtn" type="button">Undo</button><button class="txt" id="clearBtn" type="button">Clear</button></div>
-    <div class="after"><button class="txt" id="bestBtn" type="button" hidden>Show my best</button><button class="txt" id="botBtn" type="button">Show par</button><button class="txt pri" id="nextBtn" type="button" hidden>Next level →</button></div>
+    <div class="after"><button class="txt" id="isoBtn" type="button" hidden>3D view</button><button class="txt" id="bestBtn" type="button" hidden>Show my best</button><button class="txt" id="botBtn" type="button">Show par</button><button class="txt pri" id="nextBtn" type="button" hidden>Next level →</button></div>
   </div>
 
   <section class="loss" id="bd"></section>
@@ -308,6 +330,8 @@ function axial(q,r){return {x:q+r/2,y:r*SQ3/2};}
 function hexagon(R,hole=-1){const c=[];for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++){const d=Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));if(d<=R&&d>hole)c.push(axial(q,r));}return c;}
 
 const DEMOS=[
+ {id:'firstweld',name:'First Weld',S:3,P:1,grid:true,optimal:true,learn:1,cells:fromGrid(['###']),
+  blurb:'Series groups pass current on, S1 → S2 → S3.'},
  {id:'pairs',name:'Pairs',S:3,P:2,grid:true,optimal:true,learn:1,cells:fromGrid(['###','###']),
   blurb:'Parallel cells share current; series groups pass it on, S1 → S2 → S3.',
   lesson:'Series adds voltage, parallel splits current.'},
@@ -438,6 +462,27 @@ function gauss(A,b,n){
   return x;
 }
 
+/* ---------- weekly challenge: one pack per ISO week, same for everyone. Hand-picked weeks first, else generated ---------- */
+function isoWeek(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);
+  const y=t.getUTCFullYear();return {y,w:Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)};}
+const WEEK=(()=>{const d=new Date(),{y,w}=isoWeek(d);return {y,w,end:new Date(d.getFullYear(),d.getMonth(),d.getDate()+(8-(d.getDay()||7)))};})();
+const weekDates=(()=>{const f=d=>(d.getMonth()+1)+'/'+d.getDate(),e=new Date(WEEK.end-864e5),s=new Date(WEEK.end-7*864e5);return f(s)+' – '+f(e);})();
+const weekLeft=()=>{const ms=WEEK.end-Date.now(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5);return dd>0?`${dd}d ${hh}h left`:`${hh}h left`;};
+const WEEKLY_PICKS={
+  '2026-49':{name:'Fish',S:13,P:5,rows:[" o o       o o o o","o o o     o o o o o o"," o o o o o o o o o o o","o o o o o o o o o o o o"," o o o o o o o o o o o","o o o     o o o o o o"," o o       o o o o o"]},
+};
+function weekLevel(y,w){const id=`week${y}-${w}`,pk=WEEKLY_PICKS[y+'-'+w];
+  if(pk)return {id,weekly:1,name:pk.name,S:pk.S,P:pk.P,cells:fromDW(pk.rows)};
+  const rnd=rng32(hashStr('spotweld-week-'+y+'-'+w));
+  const S=8+Math.floor(rnd()*7),P=3+Math.floor(rnd()*4),n=S*P;
+  const NAMES=['Comet','Anvil','Delta','Ember','Harbor','Kettle','Lantern','Magnet','Orbit','Quarry','Rivet','Summit','Tundra','Vortex','Wren','Atlas'];
+  const key=(q,r)=>q+','+r,on=new Set([key(0,0)]),D=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+  const stretch=0.5+rnd()*1.5;
+  while(on.size<n){const fr=new Map();for(const k of on){const [q,r]=k.split(',').map(Number);for(const [a,b] of D){const kk=key(q+a,r+b);if(!on.has(kk))fr.set(kk,(fr.get(kk)||0)+1);}}
+    let tot=0;const ws=[...fr].map(([k,c])=>{const [q,r]=k.split(',').map(Number);const v=Math.pow(c,2.2)/(1+Math.abs(r)*stretch*0.15);tot+=v;return [k,v];});
+    let x=rnd()*tot;for(const [k,v] of ws){x-=v;if(x<=0){on.add(k);break;}}}
+  return {id,weekly:1,name:NAMES[Math.floor(rnd()*NAMES.length)],S,P,cells:[...on].map(k=>{const [q,r]=k.split(',').map(Number);return axial(q,r);})};}
+DEMOS.push(Object.assign(weekLevel(WEEK.y,WEEK.w),{blurb:`Weekly challenge, ${weekDates}. A new pack every Monday; this board closes in ${weekLeft()}.`}));
 /* ---------- bot (par) ---------- */
 function botSolve(L,iters=400){
   const N=L.cells.length,{S,P}=L;let best=null;
@@ -585,6 +630,16 @@ function weakLinks(r){const fin=(r.junc||[]).filter(j=>isFinite(j.R));if(fin.len
   const k=j=>Math.round(j.R*100),mx=Math.max(...fin.map(k)),w=fin.filter(j=>k(j)===mx);return w.length===fin.length?[]:w;}
 function busyCells(r){const qs=[];asg.forEach((g,i)=>{if(g>=0&&r.gstat[g])qs.push([i,r.cellI[i]/r.gstat[g].mean]);});if(!qs.length)return [];
   const mx=Math.max(...qs.map(x=>x[1]));if(mx-1<0.0005)return [];return qs.filter(x=>x[1]>mx-0.0005).map(x=>x[0]);}
+function drive(r){ // which controllable penalty costs the most, and the cells behind it
+  const strips=r.Rpack-r.Rideal,uneven=r.Rpack*r.uf-r.Rpack,split=r.Rpack*r.uf*(r.splitF-1),k=split>strips&&split>uneven?3:uneven>strips?2:1;
+  if(k===2){const bc=busyCells(r),bgs=[...new Set(bc.map(i=>asg[i]+1))];
+    return {k,cells:bc,label:bc.length?(bc.length>1?bc.length+' busiest cells in '+bgs.map(g=>'S'+g).join(', '):'busiest is an S'+bgs[0]+' cell'):'',
+      tip:bc.length?`Your busiest cell${bc.length>1?'s are':' is'} in ${bgs.map(g=>'S'+g).join(', ')}, +${fmt((r.load-1)*100,1)}% over ${bc.length>1?'their groups':'its group'}. Even out the current to beat par.`:'Even out the cells to beat par.'};}
+  if(k===3){const cells=[];for(let g=0;g<L.S;g++){const m=asg.map((x,i)=>x===g?i:-1).filter(i=>i>=0);if(!m.length)continue;const seen=new Set([m[0]]),st=[m[0]];while(st.length){const i=st.pop();for(const j of L.nb[i])if(asg[j]===g&&!seen.has(j)){seen.add(j);st.push(j);}}if(seen.size<m.length)cells.push(...m);}
+    return {k,cells,label:`${r.extra} extra piece${r.extra===1?'':'s'}`,tip:`Split groups cost the most: ${r.extra} extra piece${r.extra===1?'':'s'}. Join them up to beat par.`};}
+  const w=weakLinks(r),cells=[];for(const j of w){const a=j.q-1,b=j.q;asg.forEach((g,i)=>{if((g===a&&L.nb[i].some(n=>asg[n]===b))||(g===b&&L.nb[i].some(n=>asg[n]===a)))cells.push(i);});}
+  return {k,cells,label:w.length>2?`${w.length} weakest links`:w.length?'weakest '+w.map(j=>`S${j.q}→S${j.q+1}`).join(', '):'',
+    tip:w.length>2?`Strips cost the most: ${w.length} links tie for weakest at ${fmt(w[0].R,2)} mΩ (red in the chain).`:w.length?`Strips cost the most. Weakest link${w.length>1?'s are ':' is '}${w.map(j=>`S${j.q}→S${j.q+1}`).join(' and ')}. Re-weld around ${w.length>1?'them':'it'} to beat par.`:'Strips cost the most. Add more contact between groups to beat par.'};}
 function renderSide(){
   const {S,P}=L,r=res,placed=asg.filter(x=>x>=0).length,done=r.complete&&!r.open;
   $('goalWhat').innerHTML=`<b>${S}S${P}P</b> · ${S} groups of ${P} · ${placed}/${S*P} cells placed`+(L.blurb?`<div class="tip">${L.blurb}</div>`:'');
@@ -596,7 +651,7 @@ function renderSide(){
   else if(firstBad>=0){el.className='step bad';el.textContent=`S${firstBad+1} isn't touching S${firstBad}`;}
   else if(done){const w=weakLinks(r);
     const pr=par&&par.score,n=starsFor(r.total,pr,L.optimal);el.className=n===3?'step good':'step';
-    el.textContent=n===3?(L.optimal?'Best possible layout.':'You beat par.'):(w.length>2?`${w.length} links tie for weakest at ${fmt(w[0].R,2)} mΩ (red in the chain).`:w.length?`Weakest link${w.length>1?'s are ':' is '}${w.map(j=>`S${j.q}→S${j.q+1}`).join(' and ')}. Re-weld around ${w.length>1?'them':'it'} to beat par.`:'All links are equal. Even out the cells to beat par.');}
+    el.textContent=n===3?(L.optimal?'Best possible layout.':'You beat par.'):drive(r).tip;}
   else el.innerHTML=`Place ${need} more cell${need===1?'':'s'} in S${active+1}`+(active>0?`, touching S${active}`:', the PACK − group');
   // chain: groups with fill bars, links between them
   const J=r.junc||[],weak=weakLinks(r);
@@ -606,7 +661,7 @@ function renderSide(){
     sc.push(`<button type="button" class="g${g===active&&!showBot&&!r.complete?' on':''}${bad?' bad':''}" data-g="${g}" title="Group S${g+1}: ${n}/${P} cells">S${g+1}<span class="f"><i style="width:${n/P*100}%;background:${col}"></i></span></button>`);
     if(g<S-1){const j=J.find(x=>x.q===g+1);sc.push(`<span class="k${j&&weak.includes(j)?' weak':''}" data-q="${g+1}" title="${j?j.n+' strips':''}"><b></b>${j&&isFinite(j.R)?fmt(j.R,2):''}</span>`);}
   }
-  $('schem').innerHTML=sc.join('');
+  $('schem').innerHTML=sc.join('');$('schem').classList.toggle('many',S>16);
   $('schem').style.gridTemplateColumns=`repeat(${S-1},minmax(0,1fr) var(--kw)) minmax(0,1fr)`;
   // score vs par
   const best=store.get('best7:'+L.id,null);
@@ -622,27 +677,27 @@ function renderSide(){
   if(done){
     const strips=r.Rpack-r.Rideal,uneven=r.Rpack*r.uf-r.Rpack,split=r.Rpack*r.uf*(r.splitF-1);
     const C=['var(--line)','#e9a23b','#e5484d','#8e6cf0'];
-    const bc=busyCells(r);busyCell=bc;const bgs=[...new Set(bc.map(i=>asg[i]+1))];
+    const D=drive(r);busyCell=D.cells;
     const Ip2=(ICELL*P)**2,ser=r.links.filter(l=>l.W!=null&&asg[l.i]!==asg[l.j]).reduce((a,l)=>a+l.W,0)*1000/Ip2,par_=r.links.filter(l=>l.W!=null&&asg[l.i]===asg[l.j]).reduce((a,l)=>a+l.W,0)*1000/Ip2;
     const Jn=(r.junc||[]).filter(j=>isFinite(j.R)),stripMath=`${Jn.length} links ${Jn.length>4?Jn.slice(0,3).map(j=>fmt(j.R,2)).join(' + ')+' + …':Jn.map(j=>fmt(j.R,2)).join(' + ')} = ${fmt(ser,2)}`+(r.Rpack-r.Rideal-ser>0.005?` + ${fmt(r.Rpack-r.Rideal-ser,2)} within groups`:'');
     const math=[`${S} series × ${RC} mΩ ÷ ${P} parallel`,stripMath,`${fmt(r.Rpack,2)} × ½ × (${fmt(r.load,3)}² − 1)`,`${fmt(r.Rpack*r.uf,2)} × 10% × ${r.extra} extra ÷ ${S} series groups`];
     const parts=[[r.Rideal,'cells','fixed by the S×P'],[strips,'strips','add strips between groups'],[uneven,'uneven cells',`busiest cell +${fmt((r.load-1)*100,1)}%`],[split,'split groups',r.extra?`${r.extra} extra pieces`:'none']];
     const big=Math.max(strips,uneven,split);
-    bd.innerHTML=`<button type="button" class="txt h bdbtn" id="bdOpen">Score breakdown <span aria-hidden="true">›</span></button><div class="bar">${parts.map((p,k)=>`<i style="width:${p[0]/r.total*100}%;background:${C[k]}"></i>`).join('')}</div><div class="rows">${parts.map((p,k)=>`<span class="v">${k?'+':''}${fmt(p[0],2)}</span><span><span class="sw" style="background:${C[k]}"></span> ${p[1]}</span><span class="m">${math[k]}${k===2?(bc.length?` · <span class="busy" data-busy="1">${bc.length>1?bc.length+' busiest cells in '+bgs.map(g=>'S'+g).join(', '):'busiest is an S'+bgs[0]+' cell'}</span>`:' · cells share evenly'):''}</span>`).join('')}<span class="v" style="border-top:1px solid var(--line);padding-top:3px">${fmt(r.total,2)}</span><span style="border-top:1px solid var(--line);padding-top:3px">mΩ</span><span></span></div>`;
+    bd.innerHTML=`<button type="button" class="txt h bdbtn" id="bdOpen">Score breakdown <span aria-hidden="true">›</span></button><div class="bar">${parts.map((p,k)=>`<i style="width:${p[0]/r.total*100}%;background:${C[k]}"></i>`).join('')}</div><div class="rows">${parts.map((p,k)=>`<span class="v">${k?'+':''}${fmt(p[0],2)}</span><span><span class="sw" style="background:${C[k]}"></span> ${p[1]}</span><span class="m">${math[k]}${k===D.k&&D.label?` · <span class="busy" data-busy="1">${D.label}</span>`:''}</span>`).join('')}<span class="v" style="border-top:1px solid var(--line);padding-top:3px">${fmt(r.total,2)}</span><span style="border-top:1px solid var(--line);padding-top:3px">mΩ</span><span></span></div>`;
   }else bd.innerHTML='';
   $('botBtn').textContent=showBot&&viewWhat==='par'?'Hide par':'Show par';
   $('botBtn').hidden=b2==null&&!showBot;
   $('submitBtn').hidden=!(done&&!showBot);
-  $('bestBtn').hidden=!bestLay();
+  $('bestBtn').hidden=!bestLay();$('isoBtn').hidden=!L.learn;
   lbCheck(r,pr,done);
   $('submitBtn').hidden=!(done&&!showBot);$('bestBtn').textContent=showBot&&viewWhat==='best'?'Hide my best':'Show my best';
 }
 function renderLevels(){
   const cur=LEVELS.indexOf(L);let li=0;
   const btn=(d,k)=>{const b=store.get('best7:'+d.id,null),pp=store.get('par8:'+d.id,null),n=b==null?0:starsFor(b,pp&&pp.score,d.optimal);
-    return `<button type="button" data-k="${k}" aria-current="${k===cur}">${d.learn?`<span class="num">${++li}</span>`:''}${d.name}<span class="cfg">${d.S}S${d.P}P</span>${b!=null?(d.learn?'<span class="st">✓</span>':`<span class="st">${'★'.repeat(n)}</span>`):''}</button>`;};
+    return `<button type="button" data-k="${k}" aria-current="${k===cur}">${d.learn?`<span class="num">${++li}</span>`:''}${d.name}<span class="cfg">${d.S}S${d.P}P</span>${b!=null?(d.learn?(n===3?'<span class="st">✓</span>':''):`<span class="st">${'★'.repeat(n)}</span>`):''}</button>`;};
   const all=DEMOS.map((d,k)=>[d,k]);
-  $('levels').innerHTML=`<span class="sec">Learn</span>${all.filter(([d])=>d.learn).map(x=>btn(...x)).join('')}<span class="div"></span><span class="sec">Puzzles</span>${all.filter(([d])=>!d.learn).map(x=>btn(...x)).join('')}`;
+  $('levels').innerHTML=`<span class="sec">Learn</span>${all.filter(([d])=>d.learn).map(x=>btn(...x)).join('')}<span class="div"></span><span class="sec">Puzzles</span>${all.filter(([d])=>!d.learn&&!d.weekly).map(x=>btn(...x)).join('')}<span class="div"></span><span class="sec">Weekly</span>${all.filter(([d])=>d.weekly).map(x=>btn(...x)).join('')}<span class="wkl">${weekDates} · ${weekLeft()}</span>`;
 }
 
 /* ---------- input ---------- */
@@ -734,15 +789,15 @@ async function lbFetch(path,body){
 function lbShow(){$('lbBtn').hidden=!lbOK;}
 let lbBeat=false;
 function lbCheck(r,pr,done){
-  lbBeat=!!(done&&!showBot&&beatsPar(r.total,pr));
+  lbBeat=!!(done&&!showBot&&beatsPar(r.total,pr));const clr=!!(done&&!showBot&&pr!=null&&r.total<=pr+0.005);
   lbShow();
   if(pr==null)return;
   const quiet=lbQuiet;lbQuiet=false; // first render of a level (saved layout): never pop up
-  if(!lbBeat)return;
+  if(!clr)return;
   const seen=store.get('lbseen:'+L.id,null);
   if(seen!=null&&r.total>=seen-0.005)return;
-  store.set('lbseen:'+L.id,r.total);
-  if(!quiet&&lbOK)openLB(true);
+  store.set('lbseen:'+L.id,r.total);renderLevels();
+  if(!quiet)openClear();
 }
 let lbThumbN=0;
 function lbThumb(a){
@@ -763,6 +818,7 @@ function lbRows(list,me,pr){
     const m=me&&e.name.toLowerCase()===me?' me':'',a=unLay(e.layout),ok=a.length===L.cells.length;
     out+=`<span class="${m.trim()}">${i+1}</span><span class="n${m}">${esc(e.name)}<small>${lbDate(e.t)}</small></span><span class="${m.trim()}">${fmt(e.score,2)} mΩ</span>${ok?(seeAll?`<button class="pv" type="button" data-k="${i}" title="View ${esc(e.name)}'s layout">${lbThumb(a)}</button>`:`<span class="pv lock" title="Submit a layout to see others' layouts">${lbThumb(a)}</span>`):'<span></span>'}`;});
   if(!parDone)out+=`<div class="lbpar">par ${fmt(pr,2)}</div>`;
+  if(L.weekly&&!seeAll)return `<p class="lbmsg">${list.length?`${list.length} player${list.length===1?'':'s'} this week. `:''}Submit a layout to see the scores.</p>`;
   return list.length?lbPodium(list,me)+(seeAll?'':'<p class="lbrules">Submit a layout on this level to see everyone\'s layouts.</p>')+`<div class="lbt">${out}</div>`:'<p class="lbmsg">No scores yet.</p>';
 }
 async function openLB(pop){
@@ -779,7 +835,7 @@ async function openLB(pop){
   const submit=async()=>{
     const name=$('lbName').value.trim();if(!name){$('lbName').focus();return;}
     $('lbSubmit').disabled=true;
-    try{const j=await lbFetch('/submit',{level:id,name,layout:lay});list=j.list;form=false;lbMe=name;lbLocked=true;store.set('lbname',name);store.set('lblock',1);store.set('lbsub:'+id,1);lbSubbed.add(id);
+    try{const j=await lbFetch('/submit',{level:id,name,layout:lay});list=j.list;form=false;lbMe=name;lbLocked=true;store.set('lbname',name);store.set('lblock',1);store.set('lbsub:'+id,1);lbSubbed.add(id);lbSync();
       msg=j.improved?`<b>You're #${j.rank} of ${j.total}</b>`:`Your best is still #${j.rank} of ${j.total} (${fmt(j.best,2)} mΩ).`;}
     catch(e){msg=esc(e.name==='AbortError'?'The leaderboard did not answer.':e.message||'Could not submit.');}
     draw();
@@ -789,7 +845,76 @@ async function openLB(pop){
   try{const j=await lbFetch('/board?level='+encodeURIComponent(id));list=j.list;}catch(e){msg='Could not load the board.';form=false;}
   draw();
 }
+function openClear(){
+  const k=LEVELS.indexOf(L),nx=LEVELS[k+1],r=res,pr=par.score,beat=r.total<pr-0.005,score=r.total,lay=layoutStr(),id=L.id,sheet=$('lbSheet');
+  const go=()=>{$('lbm').classList.remove('show');if(nx)loadLevel(k+1);};
+  const step2=()=>{ // leaderboard prompt, after choosing to move on
+    if(!lbOK||L.id==='custom')return go();
+    let msg='';
+    const draw=done=>{sheet.innerHTML=`<h2>Submit to the leaderboard?</h2><p class="lead">${esc(L.name)} · ${fmt(score,2)} mΩ${beat?' · under par':''}</p>`+
+      (done?`<p class="lbmsg">${msg}</p><div class="clrnext"><button class="btn primary" type="button" id="clrGo">${nx?`Continue to ${esc(nx.name)} →`:'Close'}</button><button class="txt" type="button" id="clrBoard">See the board</button></div>`:
+      `<div class="lbform"><input id="lbName" maxlength="24" placeholder="Your name" autocomplete="nickname" value="${esc(lbMe)}"${lbLocked?' disabled':''}><button class="btn primary" type="button" id="lbSubmit">Submit${nx?' and continue':''}</button></div><p class="lbrules">Your name is fixed after your first submission. Ties go to whoever submitted first.</p>${msg?`<p class="lbmsg">${msg}</p>`:''}<div class="clrnext"><button class="txt" type="button" id="clrGo">${nx?'Skip':'Not now'}</button></div>`);
+      $('clrGo').onclick=go;const cb=$('clrBoard');if(cb)cb.onclick=()=>openLB(false);
+      const sb=$('lbSubmit');if(sb){const ni=$('lbName');ni.onkeydown=e=>{if(e.key==='Enter')sb.click();};if(!lbLocked)ni.focus();
+        sb.onclick=async()=>{const name=ni.value.trim();if(!name){ni.focus();return;}sb.disabled=true;
+          try{const j=await lbFetch('/submit',{level:id,name,layout:lay});lbMe=name;lbLocked=true;store.set('lbname',name);store.set('lblock',1);store.set('lbsub:'+id,1);lbSubbed.add(id);lbSync();
+            msg=j.improved?`<b>You're #${j.rank} of ${j.total}.</b>`:`Your best is still #${j.rank} of ${j.total} (${fmt(j.best,2)} mΩ).`;
+            if(nx){toast(`Submitted · #${j.rank} of ${j.total}`);return go();}draw(true);}
+          catch(e){msg=esc(e.name==='AbortError'?'The leaderboard did not answer.':e.message||'Could not submit.');draw(false);}};}};
+    draw(false);
+  };
+  sheet.innerHTML=`<h2>${L.optimal&&!beat?'Best possible layout':beat?'You beat par':'You matched par'}</h2><p class="lead">${esc(L.name)} · ${fmt(score,2)} mΩ · par ${fmt(pr,2)} mΩ</p>`+
+    (nx?`<div class="clrnext"><button class="btn primary" type="button" id="clrNext">Next level: ${esc(nx.name)} <span style="opacity:.7;font-weight:400">${nx.S}S${nx.P}P</span> →</button><button class="txt" type="button" id="clrStay">Keep improving</button></div>`
+      :`<p class="lbmsg">That's the last level for now.</p><div class="clrnext"><button class="btn primary" type="button" id="clrNext">${lbOK?'Submit to leaderboard':'Close'}</button><button class="txt" type="button" id="clrStay">Keep improving</button></div>`);
+  $('clrNext').onclick=step2;$('clrStay').onclick=()=>$('lbm').classList.remove('show');
+  $('lbm').classList.add('show');setTimeout(()=>$('clrNext').focus(),0);
+}
 $('lbBtn').onclick=()=>openLB(false);
+/* ---------- 3D (isometric) view for Learn levels ---------- */
+function openIso(){
+  const view=VIEW().slice(),r=evaluate(L,view),sheet=$('lbSheet'),H=1.7,R=0.44;
+  let yaw=-0.5,tilt=0.62,flip=false,drag=null;
+  sheet.innerHTML=`<h2>3D view · ${esc(L.name)} ${L.S}S${L.P}P</h2><svg class="iso" id="isoS" aria-label="3D view of the pack"></svg>
+  <div class="isoctl"><span>Drag to turn</span><label>Tilt <input type="range" id="isoT" min="15" max="80" value="${Math.round(tilt*180/Math.PI)}"></label><button class="txt" type="button" id="isoF">Flip over</button></div>
+  <p class="isoleg">Each series group is a colour. Cells in neighbouring groups stand opposite ways up, so a group's <b>+</b> end and the next group's <b>−</b> end sit on the same face, where the nickel strips join them. Strips alternate between top and bottom down the chain.</p>
+  <div style="margin-top:12px"><button class="btn primary" type="button" id="lbClose">Close</button></div>`;
+  const svg=$('isoS'),DK=document.documentElement.getAttribute('data-theme')==='dark'||(document.documentElement.getAttribute('data-theme')!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches),NI=DK?'#8a919c':'#9298a2',NIE=DK?'#59606b':'#6f757e';
+  const cx=L.w/2,cy=L.h/2;
+  // polarity: group g joins plate g (its − end) and plate g+1 (its + end); plate p sits on face p%2 (1 = top)
+  const plusUp=g=>((g+1)%2)===1;
+  function draw(){
+    const ct=Math.cos(tilt),st=Math.sin(tilt),cyw=Math.cos(yaw),syw=Math.sin(yaw);
+    const P=(x,y,z)=>{let X=x-cx,Y=y-cy;if(flip){Y=-Y;z=H-z;}const xr=X*cyw-Y*syw,yr=X*syw+Y*cyw;return [xr,yr*st-z*ct,yr];};
+    const pts=L.cells.map(c=>({b:P(c.x,c.y,0),t:P(c.x,c.y,H)}));
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{for(const q of [p.b,p.t]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}});
+    const pad=1;svg.setAttribute('viewBox',`${x0-pad} ${y0-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}`);
+    const visTop=flip?0:1,ry=R*st,out=[],marks=[];
+    const strip=(l,z,col,w,op)=>{const A=L.cells[l.i],B=L.cells[l.j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,nx=-dy/d*w/2,ny=dx/d*w/2,q=[P(A.x+nx,A.y+ny,z),P(B.x+nx,B.y+ny,z),P(B.x-nx,B.y-ny,z),P(A.x-nx,A.y-ny,z)];return `<polygon points="${q.map(v=>v[0].toFixed(3)+','+v[1].toFixed(3)).join(' ')}" fill="${col}" opacity="${op}" stroke="${col}" stroke-width="0.02"/>`;};
+    // far face strips first (seen through translucent cells)
+    r.links.filter(l=>l.face!==visTop).forEach(l=>out.push(strip(l,l.face?H:0,NIE,0.34,0.5)));
+    const order=L.cells.map((c,i)=>i).sort((a,b)=>pts[a].b[2]-pts[b].b[2]);
+    for(const i of order){const g=view[i],p=pts[i],col=g>=0?PAL[g%PAL.length]:'var(--cell)',[bx,by]=p.b,[tx,ty]=p.t;
+      const lo=Math.max(by,ty),hi=Math.min(by,ty);
+      out.push(`<path d="M${bx-R} ${hi} L${bx-R} ${lo} A${R} ${ry} 0 0 0 ${bx+R} ${lo} L${bx+R} ${hi} Z" fill="${col}" fill-opacity="${g>=0?0.55:0.35}" stroke="${col}" stroke-width="0.03"/>`);
+      out.push(`<ellipse cx="${tx}" cy="${hi}" rx="${R}" ry="${ry}" fill="${g>=0?col:'var(--cell)'}" fill-opacity="${g>=0?0.85:0.6}" stroke="var(--bg)" stroke-width="0.03"/>`);
+      if(g>=0)marks.push([i,g,tx,hi]);
+    }
+    r.links.filter(l=>l.face===visTop).forEach(l=>out.push(strip(l,l.face?H:0,NI,0.34,0.9)));
+    for(const [i,g,tx,hi] of marks){const up=plusUp(g)!==flip;out.push(up?`<ellipse cx="${tx}" cy="${hi}" rx="${R*0.38}" ry="${ry*0.38}" fill="var(--bg)" fill-opacity=".85"/><text x="${tx}" y="${hi+0.1}" font-size="0.3" text-anchor="middle" fill="${DK?'#eee':'#111'}" font-weight="700">+</text>`:`<text x="${tx}" y="${hi+0.1}" font-size="0.34" text-anchor="middle" fill="#fff" font-weight="700" style="paint-order:stroke" stroke="#0c0f14" stroke-width="0.05">−</text>`);}
+    // pack terminals
+    const term=(g,lab)=>{const is=L.cells.map((c,i)=>i).filter(i=>view[i]===g);if(!is.length)return;const m=is.map(i=>pts[i].t).reduce((a,b)=>[a[0]+b[0]/is.length,a[1]+b[1]/is.length],[0,0]);out.push(`<text x="${m[0]}" y="${m[1]-0.75}" font-size="0.38" text-anchor="middle" fill="var(--ink)" font-weight="700" style="paint-order:stroke" stroke="var(--stage)" stroke-width="0.12">${lab}</text>`);};
+    term(0,'PACK −');term(L.S-1,'PACK +');
+    svg.innerHTML=out.join('');
+  }
+  draw();
+  svg.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,tilt};svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';};
+  svg.onpointermove=e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*0.01;tilt=Math.max(0.26,Math.min(1.4,drag.tilt-(e.clientY-drag.y)*0.006));$('isoT').value=Math.round(tilt*180/Math.PI);draw();};
+  svg.onpointerup=svg.onpointercancel=()=>{drag=null;svg.style.cursor='';};
+  $('isoT').oninput=e=>{tilt=e.target.value*Math.PI/180;draw();};
+  $('isoF').onclick=()=>{flip=!flip;$('isoF').textContent=flip?'Flip back':'Flip over';draw();};
+  $('lbm').classList.add('show');
+}
+$('isoBtn').onclick=openIso;
 $('submitBtn').onclick=()=>openLB(false);
 function lbDetail(en,rank){
   const a=unLay(en.layout),sheet=$('lbSheet'),saved=res,savedB=showBot;
@@ -802,7 +927,20 @@ function lbDetail(en,rank){
 $('lbSheet').addEventListener('click',e=>{const pv=e.target.closest('button.pv');if(!pv)return;const k=+pv.dataset.k,en=lbList[k];if(en)lbDetail(en,k+1);});
 $('lbm').addEventListener('click',e=>{if(e.target.id==='lbm'||e.target.id==='lbClose')$('lbm').classList.remove('show');});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lbm').classList.remove('show');});
-lbFetch('/board?level='+LEVELS[0].id).then(()=>{lbOK=true;lbShow();}).catch(()=>{});
+async function lbSync(){ // restore best + stars from this name's leaderboard entries (e.g. on a new browser)
+  if(!lbMe)return;let ch=false;const me=lbMe.toLowerCase();
+  await Promise.all(LEVELS.map(async Lv=>{try{
+    const j=await lbFetch('/board?level='+encodeURIComponent(Lv.id)+'&name='+encodeURIComponent(lbMe));
+    const e=j.me||(j.list||[]).find(x=>x.name.toLowerCase()===me);if(!e)return;
+    const a=unLay(e.layout);if(a.length!==Lv.cells.length)return;store.set('lbsub:'+Lv.id,1);
+    const v=evaluate(Lv,a).total,b=store.get('best7:'+Lv.id,null);
+    if(isFinite(v)&&(b==null||v<b-1e-9)){store.set('best7:'+Lv.id,v);store.set('bestA:'+Lv.id,a);ch=true;}
+  }catch(_){}}));
+  if(ch){renderLevels();render();}
+  const need=LEVELS.filter(Lv=>store.get('best7:'+Lv.id,null)!=null&&store.get('par8:'+Lv.id,null)==null);
+  const step=()=>{const Lv=need.shift();if(!Lv)return;const b=botSolve(Lv);store.set('par8:'+Lv.id,b?{score:b.res.total,asg:b.asg}:{score:null,asg:null});renderLevels();setTimeout(step,20);};setTimeout(step,50);
+}
+lbFetch('/board?level='+LEVELS[0].id).then(()=>{lbOK=true;lbShow();lbSync();}).catch(()=>{});
 const undo=()=>{if(!hist.length)return;asg=hist.pop();showBot=false;active=lowestIncomplete();render();};
 $('undoBtn').onclick=undo;
 $('clearBtn').onclick=()=>{if(!asg.some(g=>g>=0))return;hist.push(asg.slice());asg.fill(-1);active=0;showBot=false;render();};
@@ -823,7 +961,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 if(!store.get('seenRules',0))$('modal').classList.add('show');
 let start=store.get('last2',0);if(!(start>=0&&start<LEVELS.length))start=0;
 loadLevel(start);
-window.__spot={evaluate,botSolve,LEVELS,prepLevel,fromGrid,fromDW,setSplit:v=>{SPLIT_COST=v;},get L(){return L;},get res(){return res;}};
+window.__spot={evaluate,botSolve,LEVELS,prepLevel,fromGrid,fromDW,setSplit:v=>{SPLIT_COST=v;},get L(){return L;},get res(){return res;},get par(){return par;},setAsg:a=>{hist.push(asg.slice());asg=a.slice();showBot=false;render();},go:k=>loadLevel(k)};
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->

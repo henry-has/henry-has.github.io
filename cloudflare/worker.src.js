@@ -2,7 +2,10 @@
 // (inlined below from spotweld/index.html by build.py), so only the layout is trusted, never a score.
 /*CORE*/
 const CACHE={};
-const level=id=>{if(!CACHE[id]){const d=DEMOS.find(x=>x.id===id);if(!d)return null;CACHE[id]=prepLevel(JSON.parse(JSON.stringify(d)));}return CACHE[id];};
+const WK=/^week(\d{4})-(\d{1,2})$/;
+// weekly boards: any week can be read; only this week (±1 for time zones) takes submissions
+const weekOpen=id=>{const m=WK.exec(id);if(!m)return true;const n=new Date(),k=d=>{const w=isoWeek(d);return w.y*53+w.w;},x=+m[1]*53+ +m[2];return [-1,0,1].some(o=>k(new Date(n.getTime()+o*864e5))===x);};
+const level=id=>{if(!CACHE[id]){const m=WK.exec(id),d=m?(+m[2]>=1&&+m[2]<=53?weekLevel(+m[1],+m[2]):null):DEMOS.find(x=>x.id===id);if(!d)return null;CACHE[id]=prepLevel(JSON.parse(JSON.stringify(d)));}return CACHE[id];};
 const H={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'content-type','content-type':'application/json'};
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:H});
 const top=(list,n)=>list.slice(0,n).map(e=>({name:e.name,score:e.score,layout:e.layout,t:e.t}));
@@ -14,7 +17,8 @@ export default {
     if(req.method==='GET'&&url.pathname==='/board'){
       const id=url.searchParams.get('level')||'';if(!level(id))return json({error:'unknown level'},400);
       const list=JSON.parse(await env.LB.get('lb:'+id)||'[]');
-      return json({list:top(list,20),total:list.length});
+      const nm=(url.searchParams.get('name')||'').trim().replace(/\s+/g,' ').toLowerCase(),me=nm?list.find(e=>e.name.toLowerCase()===nm)||null:null;
+      return json({list:top(list,20),total:list.length,me});
     }
     if(req.method==='POST'&&url.pathname==='/submit'){
       const ip=req.headers.get('cf-connecting-ip')||'x',rk='rl:'+ip,n=+(await env.LB.get(rk)||0);
@@ -22,6 +26,7 @@ export default {
       await env.LB.put(rk,String(n+1),{expirationTtl:60});
       let b;try{b=await req.json();}catch(e){return json({error:'bad request'},400);}
       const id=String(b.level||''),L=level(id);if(!L)return json({error:'unknown level'},400);
+      if(!weekOpen(id))return json({error:'This weekly challenge has closed.'},400);
       const name=String(b.name||'').trim().replace(/\s+/g,' ');
       if(!/^[\p{L}\p{N} _.'-]{1,24}$/u.test(name))return json({error:'Use 1 to 24 letters, numbers, spaces, or . _ \' -'},400);
       const lay=String(b.layout||'');
