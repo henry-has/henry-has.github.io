@@ -33,9 +33,6 @@ const DEMOS=[
  {id:'neck',name:'Neck',S:6,P:3,learn:1,cells:fromDW(['o o o     o o o',' o o o o o o','o o o     o o o']),
   blurb:'Full pack current crosses the narrowest link.',
   lesson:'Fewer strips per link means more heat per strip. Spend the neck on series links.'},
- {id:'corner',name:'Corner',S:8,P:2,grid:true,learn:1,cells:fromGrid(['##....','##....','######','######']),
-  blurb:'Geometry skews current. Find the busiest cell.',
-  lesson:'The busiest cell sets the pack\'s thermal limit and lifetime.'},
  {id:'uturn',learn:1,lesson:'A split group can share current better than a compact one.',name:'U-Turn',S:6,P:2,grid:true,cells:fromGrid(['#..#','#..#','#..#','#..#','####']),
   blurb:'Groups need not be contiguous.'},
  {id:'wedgejr',name:'Wedge Jr',S:9,P:4,cells:fromRows([8,7,6,5,4,3,2,1])},
@@ -171,7 +168,8 @@ export default {
     if(req.method==='GET'&&url.pathname==='/board'){
       const id=url.searchParams.get('level')||'';if(!level(id))return json({error:'unknown level'},400);
       const list=JSON.parse(await env.LB.get('lb:'+id)||'[]');
-      return json({list:top(list,20),total:list.length});
+      const nm=(url.searchParams.get('name')||'').trim().replace(/\s+/g,' ').toLowerCase(),me=nm?list.find(e=>e.name.toLowerCase()===nm)||null:null;
+      return json({list:top(list,20),total:list.length,me});
     }
     if(req.method==='POST'&&url.pathname==='/submit'){
       const ip=req.headers.get('cf-connecting-ip')||'x',rk='rl:'+ip,n=+(await env.LB.get(rk)||0);

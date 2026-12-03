@@ -14,7 +14,8 @@ export default {
     if(req.method==='GET'&&url.pathname==='/board'){
       const id=url.searchParams.get('level')||'';if(!level(id))return json({error:'unknown level'},400);
       const list=JSON.parse(await env.LB.get('lb:'+id)||'[]');
-      return json({list:top(list,20),total:list.length});
+      const nm=(url.searchParams.get('name')||'').trim().replace(/\s+/g,' ').toLowerCase(),me=nm?list.find(e=>e.name.toLowerCase()===nm)||null:null;
+      return json({list:top(list,20),total:list.length,me});
     }
     if(req.method==='POST'&&url.pathname==='/submit'){
       const ip=req.headers.get('cf-connecting-ip')||'x',rk='rl:'+ip,n=+(await env.LB.get(rk)||0);

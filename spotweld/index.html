@@ -779,7 +779,7 @@ async function openLB(pop){
   const submit=async()=>{
     const name=$('lbName').value.trim();if(!name){$('lbName').focus();return;}
     $('lbSubmit').disabled=true;
-    try{const j=await lbFetch('/submit',{level:id,name,layout:lay});list=j.list;form=false;lbMe=name;lbLocked=true;store.set('lbname',name);store.set('lblock',1);store.set('lbsub:'+id,1);lbSubbed.add(id);
+    try{const j=await lbFetch('/submit',{level:id,name,layout:lay});list=j.list;form=false;lbMe=name;lbLocked=true;store.set('lbname',name);store.set('lblock',1);store.set('lbsub:'+id,1);lbSubbed.add(id);lbSync();
       msg=j.improved?`<b>You're #${j.rank} of ${j.total}</b>`:`Your best is still #${j.rank} of ${j.total} (${fmt(j.best,2)} mΩ).`;}
     catch(e){msg=esc(e.name==='AbortError'?'The leaderboard did not answer.':e.message||'Could not submit.');}
     draw();
@@ -802,7 +802,18 @@ function lbDetail(en,rank){
 $('lbSheet').addEventListener('click',e=>{const pv=e.target.closest('button.pv');if(!pv)return;const k=+pv.dataset.k,en=lbList[k];if(en)lbDetail(en,k+1);});
 $('lbm').addEventListener('click',e=>{if(e.target.id==='lbm'||e.target.id==='lbClose')$('lbm').classList.remove('show');});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lbm').classList.remove('show');});
-lbFetch('/board?level='+LEVELS[0].id).then(()=>{lbOK=true;lbShow();}).catch(()=>{});
+async function lbSync(){ // restore best + stars from this name's leaderboard entries (e.g. on a new browser)
+  if(!lbMe)return;let ch=false;const me=lbMe.toLowerCase();
+  await Promise.all(LEVELS.map(async Lv=>{try{
+    const j=await lbFetch('/board?level='+encodeURIComponent(Lv.id)+'&name='+encodeURIComponent(lbMe));
+    const e=j.me||(j.list||[]).find(x=>x.name.toLowerCase()===me);if(!e)return;
+    const a=unLay(e.layout);if(a.length!==Lv.cells.length)return;store.set('lbsub:'+Lv.id,1);
+    const v=evaluate(Lv,a).total,b=store.get('best7:'+Lv.id,null);
+    if(isFinite(v)&&(b==null||v<b-1e-9)){store.set('best7:'+Lv.id,v);store.set('bestA:'+Lv.id,a);ch=true;}
+  }catch(_){}}));
+  if(ch){renderLevels();render();}
+}
+lbFetch('/board?level='+LEVELS[0].id).then(()=>{lbOK=true;lbShow();lbSync();}).catch(()=>{});
 const undo=()=>{if(!hist.length)return;asg=hist.pop();showBot=false;active=lowestIncomplete();render();};
 $('undoBtn').onclick=undo;
 $('clearBtn').onclick=()=>{if(!asg.some(g=>g>=0))return;hist.push(asg.slice());asg.fill(-1);active=0;showBot=false;render();};
