@@ -1,5 +1,6 @@
 # ME 318M Team 26 - Root Finder
 # Henry + Shreyas
+# Shreyas did single variable, Henry did two variables, we split the input/plot part
 # 3 parts: single variable, two variables, then the input/plot stuff at the bottom
 # bisection a few times to get close then newton raphson til error < 1%
 # need numpy and matplotlib to run
@@ -14,7 +15,7 @@ GRID = 20        # two variables: window is cut into GRID x GRID cells
 BISECTIONS = 3   # bisection steps before switching to Newton
 
 
-########## SINGLE VARIABLE ##########
+########## SINGLE VARIABLE (Shreyas) ##########
 # step along x, if f flips sign theres a root in that step
 # repeated roots dont flip sign so we also check where the slope flips and f is ~0
 
@@ -84,7 +85,7 @@ def find_roots(f, a, b):
     return unique
 
 
-########## TWO VARIABLES ##########
+########## TWO VARIABLES (Henry) ##########
 # same idea but on a 20x20 grid instead of a line
 # check cells where both equations change sign, shrink it, then newton w/ jacobian
 
@@ -164,7 +165,7 @@ def find_roots2(f1, f2, xa, xb, ya, yb):
     return roots
 
 
-########## INPUT + PLOTTING ##########
+########## INPUT + PLOTTING (both of us) ##########
 # type powers with ^ or ** and use * for multiply (2*x not 2x)
 
 # functions you can type in
