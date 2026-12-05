@@ -1,37 +1,31 @@
-# Root Finder, ME 318M Team 26.
-# The whole program in one file. It has three sections:
-#   1. single variable  - roots of one polynomial
-#   2. two variables    - where two equations are both true
-#   3. input and plots  - the questions you answer and the picture you get
-# The idea everywhere: a few bisection steps to get close, then Newton-Raphson
-# to finish, stopping once the error is under 1%.
-# Run it with:  python main.py   (needs numpy and matplotlib)
+# ME 318M Team 26 - Root Finder
+# Henry + Shreyas
+# 3 parts: single variable, two variables, then the input/plot stuff at the bottom
+# bisection a few times to get close then newton raphson til error < 1%
+# need numpy and matplotlib to run
 
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Settings. Change these if you want to experiment.
+# settings
 MAX_ERROR = 1.0  # stop when the error is below 1 %
 STEPS = 200      # single variable: how many pieces the window is cut into
 GRID = 20        # two variables: window is cut into GRID x GRID cells
 BISECTIONS = 3   # bisection steps before switching to Newton
 
 
-# ================================================================
-# 1. SINGLE VARIABLE
-# Walk along the x range in small steps. If f flips sign, a root is in
-# that step. If the slope flips sign right where f is 0, that's a
-# repeated root that touches the axis without crossing it.
-# ================================================================
+########## SINGLE VARIABLE ##########
+# step along x, if f flips sign theres a root in that step
+# repeated roots dont flip sign so we also check where the slope flips and f is ~0
 
 def derivative(f, x):
-    # Slope from a tiny step either side of x. No calculus by hand needed.
+    # numerical derivative (central difference)
     h = 1e-5
     return (f(x + h) - f(x - h)) / (2 * h)
 
 
 def bisect(g, lo, hi):
-    # Halve the step a few times, keeping the half where the sign flips.
+    # keep the half where the sign changes
     for i in range(BISECTIONS):
         mid = (lo + hi) / 2
         if g(lo) * g(mid) <= 0:
@@ -42,7 +36,7 @@ def bisect(g, lo, hi):
 
 
 def newton(g, x):
-    # Follow the tangent line down to zero until the error is under 1%.
+    # newton raphson, stops when error under 1%
     for i in range(50):
         slope = derivative(g, x)
         if slope == 0:
@@ -59,12 +53,12 @@ def newton(g, x):
 
 
 def find_roots(f, a, b):
-    """Return a list of (root, kind) in [a, b]. kind is 'crosses' or 'touches'."""
+    # returns list of (root, crosses/touches)
     df = lambda x: derivative(f, x)
     roots = []
     h = (b - a) / STEPS
     for i in range(STEPS):
-        x0 = a + i * h
+        x0 = a + i*h
         x1 = x0 + h
 
         # f changes sign -> the curve crosses the axis in this step
@@ -81,7 +75,8 @@ def find_roots(f, a, b):
             if abs(f(x)) < 1e-6:
                 roots.append((x, 'touches'))
 
-    # remove duplicates
+    # get rid of duplicates
+    #print(roots)
     unique = []
     for x, kind in roots:
         if all(abs(x - u) > 1e-3 for u, k in unique):
@@ -89,26 +84,22 @@ def find_roots(f, a, b):
     return unique
 
 
-# ================================================================
-# 2. TWO VARIABLES
-# Same plan, but in a box instead of on a line. Cut the box into a
-# 20 x 20 grid. A cell is worth checking if both equations change sign
-# across its corners. Shrink that cell, then let 2D Newton finish it.
-# ================================================================
+########## TWO VARIABLES ##########
+# same idea but on a 20x20 grid instead of a line
+# check cells where both equations change sign, shrink it, then newton w/ jacobian
 
 def changes_sign(f, x0, x1, y0, y1):
-    # True if f is positive at some corner and negative at another.
+    # is f + at one corner and - at another
     corners = [f(x0, y0), f(x1, y0), f(x0, y1), f(x1, y1)]
     return min(corners) <= 0 <= max(corners)
 
 
 def is_bracket(f1, f2, cell):
-    # Both curves pass through this cell, so they might cross in it.
     return changes_sign(f1, *cell) and changes_sign(f2, *cell)
 
 
 def bisect2(f1, f2, cell):
-    # cut the cell into 4 and keep a quarter where both functions still change sign
+    # 2d bisection: split into 4, keep a quarter that still works
     for i in range(BISECTIONS):
         x0, x1, y0, y1 = cell
         xm = (x0 + x1) / 2
@@ -123,18 +114,17 @@ def bisect2(f1, f2, cell):
 
 
 def small_error(new, old):
-    # The same 1% rule as section 1, just reused for x and y.
+    # same 1% check as before
     if abs(new) > 1e-3:
         return abs((new - old) / new) * 100 < MAX_ERROR
     return abs(new - old) < 1e-6   # root is near zero: stop when the change is tiny
 
 
 def newton2(f1, f2, x, y):
-    # Newton with two unknowns: the Jacobian tells us how f1 and f2
-    # change when x or y moves, so we can step both at once.
+    # 2d newton
     h = 1e-6
     for i in range(50):
-        # Jacobian by finite differences
+        # jacobian
         a = (f1(x + h, y) - f1(x - h, y)) / (2 * h)
         b = (f1(x, y + h) - f1(x, y - h)) / (2 * h)
         c = (f2(x + h, y) - f2(x - h, y)) / (2 * h)
@@ -154,7 +144,6 @@ def newton2(f1, f2, x, y):
 
 
 def find_roots2(f1, f2, xa, xb, ya, yb):
-    """Return a list of (x, y) roots of f1 = 0 and f2 = 0 inside the window."""
     roots = []
     hx = (xb - xa) / GRID
     hy = (yb - ya) / GRID
@@ -175,20 +164,16 @@ def find_roots2(f1, f2, xa, xb, ya, yb):
     return roots
 
 
-# ================================================================
-# 3. INPUT AND PLOTS
-# The part you talk to: asks questions, runs the math above, prints and plots.
-# Tip: type powers as ^ or ** and put a * between numbers and letters (2*x, not 2x).
-# ================================================================
+########## INPUT + PLOTTING ##########
+# type powers with ^ or ** and use * for multiply (2*x not 2x)
 
-# Words you're allowed to use when typing a function, like sin(x) or exp(y).
+# functions you can type in
 NAMES = {'sin': np.sin, 'cos': np.cos, 'tan': np.tan, 'exp': np.exp,
          'log': np.log, 'sqrt': np.sqrt, 'pi': np.pi, 'e': np.e}
 
 
 def make_function(text, variables):
-    # Python doesn't know what "x^2 + y^2 = 2" means, so we clean it up first:
-    # ^ becomes **, and "left = right" becomes "left - right" (a root is where that's 0).
+    # turns the typed text into a function. ^ -> ** and a = b -> a - b
     text = text.replace('^', '**')
     if '=' in text:
         left, right = text.split('=')
@@ -199,15 +184,14 @@ def make_function(text, variables):
 
 
 def run_single():
-    # One equation, one unknown. The project says polynomials only here,
-    # so if someone types sin or exp we stop them right away.
+    # polynomials only for single var
     text = input('f(x) = ')
     if any(name in text for name in ['sin', 'cos', 'tan', 'exp', 'log', 'sqrt']):
         print('Single variable mode is polynomials only.')
         return
     f = make_function(text, 'x')
 
-    # You get three tries to pick a range that actually has roots in it.
+    # up to 3 tries
     for attempt in range(3):
         a = float(input('x from: '))
         b = float(input('x to:   '))
@@ -216,11 +200,10 @@ def run_single():
             break
         print(f'No roots found. Try a new interval ({attempt + 1} of 3).')
 
-    # "crosses" = the curve goes through zero, "touches" = a repeated root that just kisses it.
     for x, kind in roots:
         print(f'  x = {x:.6g}  ({kind})')
 
-    # Draw the curve in blue, the x-axis in gray, and the roots as orange dots.
+    # plot
     xs = np.linspace(a, b, 500)
     plt.plot(xs, f(xs), color='C0', label=f'f(x) = {text}')
     plt.axhline(0, color='gray')
@@ -230,13 +213,13 @@ def run_single():
 
 
 def run_two():
-    # Two equations, two unknowns. Anything goes here: sin, exp, circles, whatever.
+    # any function works here
     text1 = input('Equation 1: ')
     text2 = input('Equation 2: ')
     f1 = make_function(text1, 'xy')
     f2 = make_function(text2, 'xy')
 
-    # Same three-strikes rule, but now the window is a box in x and y.
+    # 3 tries again
     for attempt in range(3):
         xa, xb = float(input('x from: ')), float(input('x to:   '))
         ya, yb = float(input('y from: ')), float(input('y to:   '))
@@ -245,11 +228,10 @@ def run_two():
             break
         print(f'No roots found. Try a new window ({attempt + 1} of 3).')
 
-    # Each answer is a point where both equations are true at once.
     for x, y in roots:
         print(f'  (x, y) = ({x:.6g}, {y:.6g})')
 
-    # Each equation is a curve; the roots are where the blue and orange curves cross (green dots).
+    # plot both curves, roots are where they cross
     X, Y = np.meshgrid(np.linspace(xa, xb, 300), np.linspace(ya, yb, 300))
     plt.contour(X, Y, f1(X, Y), levels=[0], colors='C0')
     plt.contour(X, Y, f2(X, Y), levels=[0], colors='C1')
@@ -259,7 +241,7 @@ def run_two():
     plt.show()
 
 
-# Start here: pick a mode and off it goes.
+# main
 mode = input('Single variable (1) or two variables (2)? ')
 if mode == '1':
     run_single()
