@@ -167,7 +167,7 @@ def find_roots2(f1, f2, xa, xb, ya, yb):
 
 ########## INPUT + PLOTTING (both of us) ##########
 # used AI to help with taking the input (make_function) and formatting the prompts/output
-# type powers with ^ or ** and use * for multiply (2*x not 2x)
+# keeping it simple: type 5*x not 5x (no implied multiply), powers with ^ or **
 
 # functions you can type in
 NAMES = {'sin': np.sin, 'cos': np.cos, 'tan': np.tan, 'exp': np.exp,
