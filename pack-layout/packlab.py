@@ -57,7 +57,9 @@ CFG = dict(
     rot=1, rot_match=1, rot_waste=0.15,   # rot_match: stretch SL so rotated bay = k stack pitches
     env_X=0, env_Z=0, env_H=0,            # frame bay (inner); 0 = ignore
     # ---- output ----
+    lay="",                      # filter layout, e.g. lay=1x7 or lay=4+2rot
     only="", sort="vol", top=40, show=0, mm_per_char=10.0,
+    view="",                     # e.g. view=pack.html : write a 3D viewer for the show= row (default row 1)
 )
 
 # ------------------------------------------------------------------ helpers
@@ -212,6 +214,7 @@ def main():
             if not c["S_min"] <= S <= c["S_max"]: continue
             if c["only"] and c["only"] != f"{N}x{G}": continue
             for lay in layouts(c, N, G):
+                if c["lay"] and lay[0] != c["lay"]: continue
                 if max(lay[2], lay[3])/min(lay[2], lay[3]) > c["max_aspect"]: continue
                 res.append(evaluate(c, N, G, lay))
     res = [r for r in res if not r["flags"] or c["only"]] or res
@@ -230,6 +233,7 @@ def main():
               f"{r['kwh']:>5.2f} {m['SL']:>5.2f} {m['L']:>5.0f}x{m['H']:>4.0f}x{m['T']:>4.1f} {m['m']:>5.2f} "
               f"{r['X']:>5.0f}x{r['Z']:>4.0f}x{r['H']:>4.0f} {r['vol']:>5.1f} {r['mc']:>5.2f} {r['mpack']:>5.1f} "
               f"{r['Icell']:>6.1f}  {' '.join(r['flags']) or 'ok'}")
+    if c["view"] and not c["show"]: c["show"] = 1
     if c["show"] and c["show"] <= len(res):
         r = res[c["show"]-1]; m = r["mod"]
         print(f"\n== #{c['show']}: {r['N']} x {r['G']}S{c['P']}P, {r['lay']}, {r['cells']} cells, {r['Vmax']:.0f} V max")
@@ -242,6 +246,127 @@ def main():
         print(f"checks  module bolts FoS {f[0]:.1f}   case mounts ({r['nm']} req.) FoS {f[1]:.1f}   PC face FoS {f[2]:.0f}")
         print(f"flags   {' '.join(r['flags']) or 'none'}\n")
         draw(c, r)
+        if c["view"]:
+            write_view(c, r, c["view"]); print(f"\n3D viewer written to {c['view']}")
+
+# ------------------------------------------------------------------ 3D viewer
+def geometry(c, r):
+    """Boxes and cells in case coordinates: X = width, Y = up, Z = depth (mm, origin at case corner)."""
+    m = r["mod"]; wi = c["wall_int"] + 2*c["fr700"]; p = m["bayT"] + wi; w = c["wall"]; fl = c["floor"]
+    bays = []                                     # (x0, z0, rotated)
+    kind, a, b = r["spec"][0]
+    if kind == "g":
+        for col in range(a):
+            for row in range(b): bays.append((w + col*(m["bayL"]+wi), w + row*p, False))
+    else:
+        for row in range(a): bays.append((w, w + row*p, False))
+        for col in range(b): bays.append((w + m["bayL"] + wi + col*p, w, True))
+    d, P, G, ST, SL = c["cell_d"], c["P"], r["G"], c["ST"], m["SL"]
+    stag = c["layout"] == "stagger"
+    mods = []
+    for k, (bx, bz, rot) in enumerate(bays):
+        u0, w0, y0 = c["cl_end"], c["cl_side"], fl + c["cl_bot"]       # module origin inside bay
+        def to_xyz(u, wv, y):                     # module local (length u, depth wv, height y)
+            return (bx + (wv if rot else u), y, bz + (u if rot else wv))
+        cells = []
+        for g in range(G):
+            for i in range(P):
+                u = u0 + c["cc_end"] + d/2 + g*SL
+                y = y0 + c["rail_bot"] + d/2 + i*ST + (ST/2 if stag and g % 2 else 0)
+                x, yy, z = to_xyz(u, w0 + m["T"]/2, y)
+                cells.append([round(x, 1), round(yy, 1), round(z, 1), 1 if g % 2 == 0 else -1])
+        def box(u, wv, y, du, dw, dy):
+            x, yy, z = to_xyz(u, wv, y)
+            return [round(x, 1), round(yy, 1), round(z, 1), round(dw if rot else du, 1), round(dy, 1), round(du if rot else dw, 1)]
+        t = c["face_plate"]
+        mods.append(dict(rot=rot, cells=cells,
+            bay=box(0, 0, fl, m["bayL"], m["bayT"], m["bayH"]),
+            mod=box(u0, w0, y0, m["L"], m["T"], m["H"]),
+            plates=[box(u0, w0, y0, m["L"], t, m["H"]), box(u0, w0 + m["T"] - t, y0, m["L"], t, m["H"])],
+            ccs=[box(u0, w0, y0, c["cc_end"], m["T"], m["H"]), box(u0 + m["L"] - c["cc_end"], w0, y0, c["cc_end"], m["T"], m["H"])]))
+    return dict(case=[r["X"], r["H"], r["Z"]], wall=w, floor=fl, lid=c["lid"], cell_d=d, cell_h=c["cell_h"],
+                mods=mods, title=f"{r['N']} x {r['G']}S{P}P  {r['lay']}",
+                info=[f"{r['S']}S{P}P, {r['cells']} cells, {r['Vmax']:.0f} V max, {r['kwh']:.2f} kWh",
+                      f"module {m['L']:.0f} x {m['H']:.0f} x {m['T']:.1f} mm, {m['m']:.2f} kg, {r['Emod']:.2f} MJ",
+                      f"pitch SL {SL:.2f} / ST {ST:.2f} ({c['layout']}), web {c['web']} mm",
+                      f"case {r['X']:.0f} x {r['Z']:.0f} x {r['H']:.0f} mm, {r['vol']:.1f} L, {r['mc']:.2f} kg {c['case']}",
+                      f"pack ~{r['mpack']:.1f} kg, {r['Icell']:.1f} A/cell, flags: {' '.join(r['flags']) or 'none'}"])
+
+VIEW_HTML = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>packlab 3D</title>
+<style>body{margin:0;font:13px system-ui,sans-serif;background:#f4f4f2;color:#222;overflow:hidden}
+#p{position:absolute;top:10px;left:10px;background:#fffd;padding:10px 12px;border-radius:8px;box-shadow:0 1px 4px #0002;max-width:360px}
+#p h3{margin:0 0 6px;font-size:15px}#p div{margin:2px 0}#p label{margin-right:10px;white-space:nowrap}
+#k{margin-top:6px;color:#555;font-size:12px}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body><div id="p"><h3 id="t"></h3><div id="i"></div><div style="margin-top:6px">
+<label><input type="checkbox" id="cCase" checked>case</label><label><input type="checkbox" id="cBay" checked>bays</label>
+<label><input type="checkbox" id="cPlate" checked>PC plates</label><label><input type="checkbox" id="cCC" checked>collectors</label>
+<label><input type="checkbox" id="cCell" checked>cells</label><label><input type="checkbox" id="cLid">lid</label>
+<label><input type="checkbox" id="cMod">color by module</label></div>
+<div id="k">red cap = + up, blue cap = - up (alternating groups). drag to orbit, scroll to zoom, right-drag to pan.</div></div>
+<script type="module">
+import * as THREE from 'three'; import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const D = __DATA__;
+document.getElementById('t').textContent = D.title;
+document.getElementById('i').innerHTML = D.info.map(s=>'<div>'+s+'</div>').join('');
+const R = new THREE.WebGLRenderer({antialias:true}); R.setPixelRatio(devicePixelRatio); R.setSize(innerWidth, innerHeight);
+document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color(0xf4f4f2);
+const [CX,CY,CZ] = D.case, ctr = new THREE.Vector3(CX/2, CY/2, CZ/2), big = Math.max(CX,CY,CZ);
+const cam = new THREE.PerspectiveCamera(35, innerWidth/innerHeight, 1, 20000);
+cam.position.set(CX/2 + big*1.1, big*0.9, CZ/2 + big*1.3);
+const ctl = new OrbitControls(cam, R.domElement); ctl.target.copy(ctr); ctl.update();
+S.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.6));
+const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(big, big*2, big*1.5); S.add(dl);
+const grp = n => { const g = new THREE.Group(); S.add(g); return g; };
+const G = {case:grp(), bay:grp(), plate:grp(), cc:grp(), cell:grp(), lid:grp()};
+function box(b, mat, g, edges){ const [x,y,z,dx,dy,dz] = b;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(dx,dy,dz), mat); m.position.set(x+dx/2, y+dy/2, z+dz/2); g.add(m);
+  if (edges){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({color:edges}));
+    e.position.copy(m.position); g.add(e); } return m; }
+const W = D.wall, F = D.floor, L = D.lid;
+const al = new THREE.MeshStandardMaterial({color:0xb8bcc2, metalness:.3, roughness:.6, transparent:true, opacity:.28, depthWrite:false});
+box([0,0,0,CX,F,CZ], al, G.case, 0x777777);                                   // floor
+box([0,0,0,W,CY-L,CZ], al, G.case, 0x777777); box([CX-W,0,0,W,CY-L,CZ], al, G.case, 0x777777);
+box([0,0,0,CX,CY-L,W], al, G.case, 0x777777); box([0,0,CZ-W,CX,CY-L,W], al, G.case, 0x777777);
+box([0,CY-L,0,CX,L,CZ], al, G.lid, 0x777777);
+const bayM = new THREE.MeshBasicMaterial({visible:false});
+const plateM = new THREE.MeshStandardMaterial({color:0xcfe8ff, transparent:true, opacity:.35, depthWrite:false});
+const ccM = new THREE.MeshStandardMaterial({color:0xc9853a, metalness:.6, roughness:.4});
+const r = D.cell_d/2, h = D.cell_h;
+const can = new THREE.CylinderGeometry(r, r, h*0.94, 20), cap = new THREE.CylinderGeometry(r*0.92, r*0.92, h*0.03, 20);
+const pal = [0x4e79a7,0xf28e2b,0x59a14f,0xb07aa1,0x76b7b2,0xedc948,0xff9da7,0x9c755f,0xbab0ac,0xe15759];
+const canM = new THREE.MeshStandardMaterial({color:0x3b3f46, roughness:.5}), posM = new THREE.MeshStandardMaterial({color:0xd62728}), negM = new THREE.MeshStandardMaterial({color:0x1f77b4});
+const modCans = [];
+D.mods.forEach((m, k) => {
+  box(m.bay, bayM, G.bay, 0x2a9d8f);
+  m.plates.forEach(b => box(b, plateM, G.plate, 0x6aa6d8));
+  m.ccs.forEach(b => box(b, ccM, G.cc));
+  const n = m.cells.length, mc = new THREE.MeshStandardMaterial({color:pal[k%pal.length], roughness:.5});
+  const I = new THREE.InstancedMesh(can, canM, n), Ip = new THREE.InstancedMesh(cap, posM, n), In = new THREE.InstancedMesh(cap, negM, n);
+  const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), Math.PI/2);  // cylinder axis -> Z
+  const qr = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1), Math.PI/2); // -> X
+  const M = new THREE.Matrix4(), one = new THREE.Vector3(1,1,1);
+  m.cells.forEach(([x,y,z,pol], i) => {
+    const ax = m.rot ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,0,1), qq = m.rot ? qr : q;
+    M.compose(new THREE.Vector3(x,y,z), qq, one); I.setMatrixAt(i, M);
+    const off = ax.clone().multiplyScalar(h*0.485*pol);
+    M.compose(new THREE.Vector3(x,y,z).add(off), qq, one); Ip.setMatrixAt(i, M);
+    M.compose(new THREE.Vector3(x,y,z).sub(off), qq, one); In.setMatrixAt(i, M);
+  });
+  G.cell.add(I, Ip, In); modCans.push([I, mc]);
+});
+const tog = (id, g) => { const e = document.getElementById(id); const f = () => g.visible = e.checked; e.onchange = f; f(); };
+tog('cCase', G.case); tog('cBay', G.bay); tog('cPlate', G.plate); tog('cCC', G.cc); tog('cCell', G.cell); tog('cLid', G.lid);
+document.getElementById('cMod').onchange = e => modCans.forEach(([I, mc]) => I.material = e.target.checked ? mc : canM);
+addEventListener('resize', () => { cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); });
+(function loop(){ requestAnimationFrame(loop); R.render(S, cam); })();
+</script></body></html>"""
+
+def write_view(c, r, path):
+    import json
+    with open(path, "w") as f:
+        f.write(VIEW_HTML.replace("__DATA__", json.dumps(geometry(c, r), separators=(",", ":"))))
 
 if __name__ == "__main__":
     main()
