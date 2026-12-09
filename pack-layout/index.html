@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Accumulator Layout Lab</title>
-<meta name="claude:search" content="Interactive 3D explorer for FSAE EV accumulator packaging with 21700 cells. Pick a module count, series count and layout, change cell pitch, depth and case material, and orbit a see-through 3D model of the case, module bays, face plates, collectors and every cell. A sortable list of rule-legal configurations checks 600 V, 120 V and 6 MJ module limits.">
+<meta name="claude:search" content="Interactive 3D explorer for FSAE EV accumulator packaging with 21700 cells. Pick module count, series count and layout, set the minimum gap between cans and a stagger shape slider, and orbit a see-through 3D model of the case, bays, face plates, collectors and every cell. A sortable list of rule-legal configurations checks 600 V, 120 V and 6 MJ module limits.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
 <style>
@@ -70,17 +70,21 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--pane)}tr.on{background:c
 </div>
 <div class="figs" id="figs"></div>
 <div id="flags"></div>
-<h2>Cell pitch and build-up</h2>
+<h2>Cells</h2>
 <div class="grid">
-<label class="f">Pattern<select id="pat"><option value="stagger">stagger</option><option value="inline">inline</option></select></label>
-<label class="f">Web gap, mm<input type="number" id="web" step="0.1" value="1.0"></label>
-<label class="f">ST in group, mm<input type="number" id="ST" step="0.1" value="36.12"></label>
-<label class="f">SL group pitch, mm (0 = min)<input type="number" id="SL" step="0.05" value="15.5"></label>
+<label class="f">Pattern<select id="pat"><option value="stagger">staggered</option><option value="inline">inline grid</option></select></label>
+<label class="f">Min gap between cans, mm<input type="number" id="web" step="0.1" min="0.3" value="1.0"></label>
 <label class="f">Module depth, mm<input type="number" id="depth" step="0.5" value="79"></label>
-<label class="f">Collector per end, mm<input type="number" id="cc" step="0.5" value="3.15"></label>
-<label class="f">Bay side tol., mm<input type="number" id="cls" step="0.5" value="1"></label>
 <label class="f">Case<select id="case"><option value="al">aluminum 5052</option><option value="cf">CF laminate (SES equiv.)</option></select></label>
 </div>
+<label class="f" id="shapeF" style="margin-top:10px">Stagger shape: <span id="shapeV"></span>
+<input type="range" id="shape" min="0" max="1" step="0.01" value="0.27" style="accent-color:var(--acc)">
+<span style="display:flex;justify-content:space-between"><span>shorter, taller module</span><span>longer, lower module</span></span></label>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--mut)">More: collector and bay clearances</summary>
+<div class="grid" style="margin-top:8px">
+<label class="f">Collector per end, mm<input type="number" id="cc" step="0.5" value="3.15"></label>
+<label class="f">Bay side tol., mm<input type="number" id="cls" step="0.5" value="1"></label>
+</div></details>
 <h2>Legal configurations</h2>
 <div class="grid" style="margin-bottom:8px">
 <label class="f">S min<input type="number" id="smin" value="126"></label>
@@ -97,11 +101,11 @@ const C={d:21.35,h:70.3,cm:0.0665,ah:5,vmax:4.2,vnom:3.6,vmin:3.0,icont:70,pkw:8
  rail:3.35,top:15,clEnd:3.5,clBot:1,lidGap:1.6,wall:2.3,floor:3.2,lid:2.3,wi:2.3+1.0,rhoAl:2.68,
  alE:69e3,alS:193,cfE:45e3,cfS:450*0.8,rhoCf:1.55,plate:2.5,fixed:3.0};
 const $=id=>document.getElementById(id), num=id=>+$(id).value;
-const P=()=>({P:num('P'),pat:$('pat').value,web:num('web'),ST:num('ST'),SL:num('SL'),T:num('depth'),cc:num('cc'),cls:num('cls'),cs:$('case').value});
+const P=()=>{const c=C.d+num('web'),pat=$('pat').value;return{P:num('P'),pat,web:num('web'),ST:pat==='inline'?c:c*(2-0.99*num('shape')),T:num('depth'),cc:num('cc'),cls:num('cls'),cs:$('case').value}};
 const cmin=p=>C.d+p.web;
 const slMin=p=>p.pat==='inline'?cmin(p):Math.max(Math.sqrt(Math.max(cmin(p)**2-(p.ST/2)**2,0)),cmin(p)/2);
 const pitchOk=(p,SL)=>{const m=cmin(p)-1e-6;if(p.ST<m)return false;return p.pat==='inline'?SL>=m:(Math.hypot(SL,p.ST/2)>=m&&2*SL>=m)};
-function mod(p,G,SL){SL=SL??(p.SL||slMin(p));const st=p.pat==='stagger'&&G>1;
+function mod(p,G,SL){SL=SL??slMin(p);const st=p.pat==='stagger'&&G>1;
  const L=(G-1)*SL+C.d+2*p.cc, H=(p.P-1)*p.ST+(st?p.ST/2:0)+C.d+C.rail+C.top, n=G*p.P;
  const m=n*(C.cm+0.008)+2*L*H/1e6*C.plate*1.2+0.4;
  return{G,SL,L,H,T:p.T,m,ok:pitchOk(p,SL),bL:L+2*C.clEnd,bT:p.T+2*p.cls,bH:H+C.clBot+C.lidGap}}
@@ -182,7 +186,7 @@ function render(){const p=P(),ls=refreshLay(),l=ls.find(x=>x.name===$('lay').val
  const r=evalL(p,num('N'),num('G'),l);
  $('figs').innerHTML=[[`${r.S}S${p.P}P`,`${r.S*p.P} cells`],[fmt(r.Vmax)+' V','pack max'],[fmt(r.kwh,2)+' kWh','nominal'],
   [fmt(r.E,2)+' MJ','per module'],[fmt(r.m.m,2)+' kg','per module'],[fmt(r.Ic,1)+' A','per cell, 80 kW'],
-  [`${fmt(r.m.L)}×${fmt(r.m.H)}`,`module L×H, T ${fmt(r.m.T,1)}`],[fmt(r.m.SL,2),'SL group pitch'],[fmt(r.vol,1)+' L','case volume'],
+  [`${fmt(r.m.L)}×${fmt(r.m.H)}`,`module L×H, T ${fmt(r.m.T,1)}`],[`${fmt(r.m.SL,1)} / ${fmt(p.ST,1)}`,'pitch along / across'],[fmt(r.vol,1)+' L','case volume'],
   [`${fmt(r.X)}×${fmt(r.Z)}`,`case footprint, H ${fmt(r.H)}`],[fmt(r.mc,2)+' kg',`case, ${p.cs==='cf'?'CF':'Al'}`],[fmt(r.kg,1)+' kg','pack, est.']]
   .map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('flags').textContent=r.f.length?'Fails: '+r.f.join(', '):'Passes the voltage, energy, mass, current and pitch checks.';
@@ -200,7 +204,10 @@ function table(){const p=P(),rows=[];
   ||'<tr><td colspan="6">No legal configurations in this S range.</td></tr>'}
 $('tb').onclick=e=>{const tr=e.target.closest('tr[data-n]');if(!tr)return;$('N').value=tr.dataset.n;$('G').value=tr.dataset.g;refreshLay(tr.dataset.l);render()};
 document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;table()});
-['N','G','P','lay','pat','web','ST','SL','depth','cc','cls','case','smin','smax'].forEach(id=>$(id).addEventListener('change',render));
+['N','G','P','lay','pat','web','depth','cc','cls','case','smin','smax','shape'].forEach(id=>$(id).addEventListener('change',render));
+$('shape').addEventListener('input',()=>{shapeLbl();render()});
+function shapeLbl(){const p=P();$('shapeF').style.display=p.pat==='inline'?'none':'';$('shapeV').textContent=`across ${fmt(p.ST,1)} mm, along ${fmt(slMin(p),1)} mm${Math.abs(p.ST-(C.d+p.web)*Math.sqrt(3))<0.6?" · densest":""}`}
+$('pat').addEventListener('change',shapeLbl);shapeLbl();
 ['tCase','tLid','tBay','tPlate','tCC','tCell'].forEach(id=>$(id).onchange=tog);$('tMod').onchange=recolor;
 $('vIso').onclick=()=>view('iso');$('vTop').onclick=()=>view('top');$('vFront').onclick=()=>view('front');
 size();refreshLay('1x7');render();
