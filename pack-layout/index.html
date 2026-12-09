@@ -72,7 +72,6 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--pane)}tr.on{background:c
 <div id="flags"></div>
 <h2>Cells</h2>
 <div class="grid">
-<label class="f">Pattern<select id="pat"><option value="stagger">staggered</option><option value="inline">inline grid</option></select></label>
 <label class="f">Min gap between cans, mm<input type="number" id="web" step="0.1" min="0.3" value="1.0"></label>
 <label class="f">Module depth, mm<input type="number" id="depth" step="0.5" value="79"></label>
 <label class="f">Case<select id="case"><option value="al">aluminum 5052</option><option value="cf">CF laminate (SES equiv.)</option></select></label>
@@ -101,26 +100,27 @@ const C={d:21.35,h:70.3,cm:0.0665,ah:5,vmax:4.2,vnom:3.6,vmin:3.0,icont:70,pkw:8
  rail:3.35,top:15,clEnd:3.5,clBot:1,lidGap:1.6,wall:2.3,floor:3.2,lid:2.3,wi:2.3+1.0,rhoAl:2.68,
  alE:69e3,alS:193,cfE:45e3,cfS:450*0.8,rhoCf:1.55,plate:2.5,fixed:3.0};
 const $=id=>document.getElementById(id), num=id=>+$(id).value;
-const P=()=>{const c=C.d+num('web'),pat=$('pat').value;return{P:num('P'),pat,web:num('web'),ST:pat==='inline'?c:c*(2-0.99*num('shape')),T:num('depth'),cc:num('cc'),cls:num('cls'),cs:$('case').value}};
+const eqT=(cs,x)=>cs==='cf'?Math.max(x*Math.cbrt(C.alE/C.cfE),x*Math.sqrt(C.alS/C.cfS)):x;
+const P=()=>{const c=C.d+num('web'),cs=$('case').value;return{P:num('P'),pat:'stagger',web:num('web'),ST:c*(2-0.99*num('shape')),T:num('depth'),cc:num('cc'),cls:num('cls'),cs,
+ wall:eqT(cs,C.wall),floor:eqT(cs,C.floor),lid:eqT(cs,C.lid),wi:eqT(cs,C.wall)+1.0}};
 const cmin=p=>C.d+p.web;
-const slMin=p=>p.pat==='inline'?cmin(p):Math.max(Math.sqrt(Math.max(cmin(p)**2-(p.ST/2)**2,0)),cmin(p)/2);
-const pitchOk=(p,SL)=>{const m=cmin(p)-1e-6;if(p.ST<m)return false;return p.pat==='inline'?SL>=m:(Math.hypot(SL,p.ST/2)>=m&&2*SL>=m)};
-function mod(p,G,SL){SL=SL??slMin(p);const st=p.pat==='stagger'&&G>1;
+const slMin=p=>Math.max(Math.sqrt(Math.max(cmin(p)**2-(p.ST/2)**2,0)),cmin(p)/2);
+const pitchOk=(p,SL)=>{const m=cmin(p)-1e-6;if(p.ST<m)return false;return Math.hypot(SL,p.ST/2)>=m&&2*SL>=m};
+function mod(p,G,SL){SL=SL??slMin(p);const st=G>1;
  const L=(G-1)*SL+C.d+2*p.cc, H=(p.P-1)*p.ST+(st?p.ST/2:0)+C.d+C.rail+C.top, n=G*p.P;
  const m=n*(C.cm+0.008)+2*L*H/1e6*C.plate*1.2+0.4;
  return{G,SL,L,H,T:p.T,m,ok:pitchOk(p,SL),bL:L+2*C.clEnd,bT:p.T+2*p.cls,bH:H+C.clBot+C.lidGap}}
-function layouts(p,N,G){const out=[],m0=mod(p,G),pt=m0.bT+C.wi;
- for(let r=1;r<=N;r++){if(N%r)continue;const n=N/r,X=r*m0.bL+(r-1)*C.wi,Z=n*pt-C.wi;
+function layouts(p,N,G){const out=[],m0=mod(p,G),pt=m0.bT+p.wi;
+ for(let r=1;r<=N;r++){if(N%r)continue;const n=N/r,X=r*m0.bL+(r-1)*p.wi,Z=n*pt-p.wi;
   out.push({name:`${r}x${n}`,m:m0,X,Z,iw:r*(n-1)*m0.bL+(r-1)*Z,k:'g',a:r,b:n})}
- for(let k=2;k<N;k++){const mm=N-k,SL=(k*pt-C.wi-2*C.clEnd-2*p.cc-C.d)/(G-1);if(!pitchOk(p,SL))continue;
-  const m=mod(p,G,SL),Zs=k*pt-C.wi;if(m.SL>1.25*m0.SL)continue;
+ for(let k=2;k<N;k++){const mm=N-k,SL=(k*pt-p.wi-2*C.clEnd-2*p.cc-C.d)/(G-1);if(!pitchOk(p,SL))continue;
+  const m=mod(p,G,SL),Zs=k*pt-p.wi;if(m.SL>1.25*m0.SL)continue;
   out.push({name:`${k}+${mm} rot`,m,X:m.bL+mm*pt,Z:Math.max(Zs,m.bL),iw:(k-1)*m.bL+(mm-1)*m.bL+Zs,k:'r',a:k,b:mm})}
  return out.filter(l=>Math.max(l.X,l.Z)/Math.min(l.X,l.Z)<=4)}
 function evalL(p,N,G,l){const S=N*G,m=l.m,Vmax=S*C.vmax,Vm=G*C.vmax,E=Vm*p.P*C.ah*3600/1e6;
- const Xo=l.X+2*C.wall,Zo=l.Z+2*C.wall,Hc=C.floor+m.bH+C.lid,side=2*(Xo+Zo)*m.bH/1e6,fl=Xo*Zo/1e6,inn=l.iw*m.bH/1e6;
- let t=x=>x,rho=C.rhoAl,back=0;
- if(p.cs==='cf'){t=x=>Math.max(x*Math.cbrt(C.alE/C.cfE),x*Math.sqrt(C.alS/C.cfS));rho=C.rhoCf;back=(2*(Xo+Zo)/100+12)*40*40*2*7.85e-6}
- const mc=rho*(side*t(C.wall)+fl*t(C.floor)+fl*t(C.lid)+inn*t(C.wall))+back, kg=N*m.m+mc+C.fixed;
+ const Xo=l.X+2*p.wall,Zo=l.Z+2*p.wall,Hc=p.floor+m.bH+p.lid,side=2*(Xo+Zo)*m.bH/1e6,fl=Xo*Zo/1e6,inn=l.iw*m.bH/1e6;
+ const rho=p.cs==='cf'?C.rhoCf:C.rhoAl,back=p.cs==='cf'?(2*(Xo+Zo)/100+12)*40*40*2*7.85e-6:0;
+ const mc=rho*(side*p.wall+fl*p.floor+fl*p.lid+inn*(p.wi-1.0))+back, kg=N*m.m+mc+C.fixed;
  const Ic=C.pkw*1e3/(S*C.vmin)/p.P, f=[];
  if(Vmax>C.vpack)f.push('pack over 600 V');if(Vm>C.vmod)f.push('module over 120 V');if(E>C.emod)f.push('module over 6 MJ');
  if(m.m>C.mmod)f.push('module over 12 kg');if(!m.ok)f.push('cells overlap at this pitch');if(Ic>C.icont)f.push('cell current over 70 A');
@@ -139,12 +139,12 @@ function box(b,mat,g,edge){const[x,y,z,dx,dy,dz]=b,me=new THREE.Mesh(new THREE.B
  if(edge){const e=new THREE.LineSegments(new THREE.EdgesGeometry(me.geometry),new THREE.LineBasicMaterial({color:edge,transparent:true,opacity:.8}));e.position.copy(me.position);g.add(e)}}
 function build(p,r){clear();root=new THREE.Group();S3.add(root);G3={};
  for(const k of['case','lid','bay','plate','cc','cell'])root.add(G3[k]=new THREE.Group());
- const m=r.m,l=r.l,pt=m.bT+C.wi,w=C.wall,fl=C.floor,[CX,CY,CZ]=[r.X,r.H,r.Z],bays=[];
- if(l.k==='g'){for(let c=0;c<l.a;c++)for(let q=0;q<l.b;q++)bays.push([w+c*(m.bL+C.wi),w+q*pt,false])}
- else{for(let q=0;q<l.a;q++)bays.push([w,w+q*pt,false]);for(let c=0;c<l.b;c++)bays.push([w+m.bL+C.wi+c*pt,w,true])}
+ const m=r.m,l=r.l,pt=m.bT+p.wi,w=p.wall,fl=p.floor,[CX,CY,CZ]=[r.X,r.H,r.Z],bays=[];
+ if(l.k==='g'){for(let c=0;c<l.a;c++)for(let q=0;q<l.b;q++)bays.push([w+c*(m.bL+p.wi),w+q*pt,false])}
+ else{for(let q=0;q<l.a;q++)bays.push([w,w+q*pt,false]);for(let c=0;c<l.b;c++)bays.push([w+m.bL+p.wi+c*pt,w,true])}
  const al=new THREE.MeshStandardMaterial({color:p.cs==='cf'?0x30343a:0xb8bec4,metalness:.3,roughness:.6,transparent:true,opacity:.22,depthWrite:false}),ed=dark()?0x8fa3a8:0x6b747a;
- box([0,0,0,CX,fl,CZ],al,G3.case,ed);box([0,0,0,w,CY-C.lid,CZ],al,G3.case,ed);box([CX-w,0,0,w,CY-C.lid,CZ],al,G3.case,ed);
- box([0,0,0,CX,CY-C.lid,w],al,G3.case,ed);box([0,0,CZ-w,CX,CY-C.lid,w],al,G3.case,ed);box([0,CY-C.lid,0,CX,C.lid,CZ],al,G3.lid,ed);
+ box([0,0,0,CX,fl,CZ],al,G3.case,ed);box([0,0,0,w,CY-p.lid,CZ],al,G3.case,ed);box([CX-w,0,0,w,CY-p.lid,CZ],al,G3.case,ed);
+ box([0,0,0,CX,CY-p.lid,w],al,G3.case,ed);box([0,0,CZ-w,CX,CY-p.lid,w],al,G3.case,ed);box([0,CY-p.lid,0,CX,p.lid,CZ],al,G3.lid,ed);
  const inv=new THREE.MeshBasicMaterial({visible:false}),pm=new THREE.MeshStandardMaterial({color:0xcfe8ff,transparent:true,opacity:.3,depthWrite:false}),
   cm=new THREE.MeshStandardMaterial({color:0xc9853a,metalness:.6,roughness:.35});
  const nC=bays.length*m.G*p.P, can=new THREE.CylinderGeometry(C.d/2,C.d/2,C.h*.94,18), cap=new THREE.CylinderGeometry(C.d*.46,C.d*.46,C.h*.03,18);
@@ -187,7 +187,7 @@ function render(){const p=P(),ls=refreshLay(),l=ls.find(x=>x.name===$('lay').val
  $('figs').innerHTML=[[`${r.S}S${p.P}P`,`${r.S*p.P} cells`],[fmt(r.Vmax)+' V','pack max'],[fmt(r.kwh,2)+' kWh','nominal'],
   [fmt(r.E,2)+' MJ','per module'],[fmt(r.m.m,2)+' kg','per module'],[fmt(r.Ic,1)+' A','per cell, 80 kW'],
   [`${fmt(r.m.L)}×${fmt(r.m.H)}`,`module L×H, T ${fmt(r.m.T,1)}`],[`${fmt(r.m.SL,1)} / ${fmt(p.ST,1)}`,'pitch along / across'],[fmt(r.vol,1)+' L','case volume'],
-  [`${fmt(r.X)}×${fmt(r.Z)}`,`case footprint, H ${fmt(r.H)}`],[fmt(r.mc,2)+' kg',`case, ${p.cs==='cf'?'CF':'Al'}`],[fmt(r.kg,1)+' kg','pack, est.']]
+  [`${fmt(r.X)}×${fmt(r.Z)}`,`case footprint, H ${fmt(r.H)}`],[fmt(r.mc,2)+' kg',`case ${p.cs==='cf'?'CF':'Al'}, wall ${fmt(p.wall,1)} / floor ${fmt(p.floor,1)}`],[fmt(r.kg,1)+' kg','pack, est.']]
   .map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('flags').textContent=r.f.length?'Fails: '+r.f.join(', '):'Passes the voltage, energy, mass, current and pitch checks.';
  $('flags').className=r.f.length?'bad':'';
@@ -204,10 +204,10 @@ function table(){const p=P(),rows=[];
   ||'<tr><td colspan="6">No legal configurations in this S range.</td></tr>'}
 $('tb').onclick=e=>{const tr=e.target.closest('tr[data-n]');if(!tr)return;$('N').value=tr.dataset.n;$('G').value=tr.dataset.g;refreshLay(tr.dataset.l);render()};
 document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;table()});
-['N','G','P','lay','pat','web','depth','cc','cls','case','smin','smax','shape'].forEach(id=>$(id).addEventListener('change',render));
+['N','G','P','lay','web','depth','cc','cls','case','smin','smax','shape'].forEach(id=>$(id).addEventListener('change',render));
 $('shape').addEventListener('input',()=>{shapeLbl();render()});
-function shapeLbl(){const p=P();$('shapeF').style.display=p.pat==='inline'?'none':'';$('shapeV').textContent=`across ${fmt(p.ST,1)} mm, along ${fmt(slMin(p),1)} mm${Math.abs(p.ST-(C.d+p.web)*Math.sqrt(3))<0.6?" · densest":""}`}
-$('pat').addEventListener('change',shapeLbl);shapeLbl();
+function shapeLbl(){const p=P();$('shapeV').textContent=`across ${fmt(p.ST,1)} mm, along ${fmt(slMin(p),1)} mm${Math.abs(p.ST-(C.d+p.web)*Math.sqrt(3))<0.6?" · densest":""}`}
+shapeLbl();
 ['tCase','tLid','tBay','tPlate','tCC','tCell'].forEach(id=>$(id).onchange=tog);$('tMod').onchange=recolor;
 $('vIso').onclick=()=>view('iso');$('vTop').onclick=()=>view('top');$('vFront').onclick=()=>view('front');
 size();refreshLay('1x7');render();
