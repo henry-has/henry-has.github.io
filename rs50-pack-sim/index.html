@@ -69,7 +69,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sl small,.note{grid-column:1/-1;color:var(--ink-3);font-size:11px}
 .src{font-style:normal;color:var(--ink-3);font-size:11px}
 details summary{cursor:pointer;font-size:12px}
-.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.side{display:grid;gap:12px;align-content:start;min-width:0}.side #xsec,.side #grad2,.side .cell .ticks{width:90px!important}.side #xsec{height:180px}.side .cell{gap:8px}.side .kv{font-size:11px;gap:2px 6px}.side .kv span:nth-child(even){white-space:nowrap}@media (max-width:600px){#readout{grid-template-columns:repeat(3,minmax(0,1fr))}#readout .ro .d{display:none}#readout .ro .v{font-size:14px}}.dc summary{cursor:pointer}.dc summary b{font-weight:400;color:var(--ink-2);margin-left:4px}.more{font-size:12px;color:var(--ink-2)}.more .readout{margin-top:6px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.side{display:grid;gap:12px;align-content:start;min-width:0}.side #xsec,.side #grad2,.side .cell .ticks{width:90px!important}.side #xsec{height:180px}.side .cell{gap:8px}.side .kv{font-size:11px;gap:2px 6px}.side .kv span:nth-child(even){white-space:nowrap}@media (max-width:600px){#readout{grid-template-columns:repeat(3,minmax(0,1fr))}#readout .ro .d{display:none}#readout .ro .v{font-size:14px}}.how{font-size:13px;color:var(--ink-3);margin-right:6px}.how:hover{color:var(--ink)}.dc summary{cursor:pointer}.dc summary b{font-weight:400;color:var(--ink-2);margin-left:4px}.more{font-size:12px;color:var(--ink-2)}.more .readout{margin-top:6px}
 .card{border:1px solid var(--line);padding:8px 10px;min-width:0}
 .legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px;color:var(--ink-2);margin-bottom:4px}
 .legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
@@ -98,6 +98,7 @@ footer{color:var(--ink-3);font-size:11px;border-top:1px solid var(--line);paddin
       <p class="sub" id="subttl" hidden></p>
     </div>
     <div class="row">
+      <a class="how" href="how-it-works.html">How it works</a>
       <button class="btn primary" id="play" type="button">Pause</button>
       <button class="btn" id="reset" type="button">Restart</button>
       <select id="speed" aria-label="Playback speed">

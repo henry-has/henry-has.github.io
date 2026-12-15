@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How the pack sim works</title>
+<style>:root{--bg:#ffffff;--line:#d0d0d0;--ink:#111111;--ink2:#444444;--ink3:#777777;--accent:#1a5fb4;--accent-ink:#ffffff;--stage:#f2f2f2;--c-pack:#1a5fb4;--c-drive:#c62828;--c-env:#1b8a5a;--c-cell:#9d6bff;--c-data:#c98500}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--line:#3a3a3a;--ink:#eeeeee;--ink2:#bbbbbb;--ink3:#888888;--accent:#6aa5ef;--accent-ink:#000000;--stage:#0e0e0e;--c-pack:#6aa5ef;--c-drive:#ef6b6b;--c-env:#4cc38a;--c-cell:#9d6bff;--c-data:#e0a52a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161616;--line:#3a3a3a;--ink:#eeeeee;--ink2:#bbbbbb;--ink3:#888888;--accent:#6aa5ef;--accent-ink:#000000;--stage:#0e0e0e;--c-pack:#6aa5ef;--c-drive:#ef6b6b;--c-env:#4cc38a;--c-cell:#9d6bff;--c-data:#e0a52a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1500px;margin:0 auto}a{color:var(--accent)}h1{font-size:20px;margin:8px 0 2px}.sub{margin:0 0 16px;color:var(--ink2);font-size:13px}
+.scroll{overflow-x:auto;border:1px solid var(--line);background:var(--bg)}svg{display:block;width:100%;min-width:900px;height:auto}
+h2{font-size:14px;margin:28px 0 6px}ul{padding-left:20px;margin:0;color:var(--ink2);font-size:14px}li{margin:4px 0}li b{color:var(--ink)}</style></head><body><img src="https://hits.sh/henry-has.github.io/rs50-pack-sim-how-it-works.svg" alt="" width="1" height="1" referrerpolicy="no-referrer" style="position:absolute;opacity:0;pointer-events:none"><div class="wrap"><p><a href="./">&larr; Pack sim</a></p><h1>How the pack sim works</h1><p class="sub">Inputs, a one-time setup, then seven steps repeated every time step.</p><div class="scroll"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 125 1760 1375" role="img" aria-label="Flowchart of the pack thermal sim: inputs, a one-time setup, seven steps repeated every time step, and outputs">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker><filter id="sh" x="-5%" y="-5%" width="110%" height="115%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".07"/></filter></defs>
+<text x="24" y="150" font-size="12" font-weight="700" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1.6">INPUTS</text>
+<line x1="24" y1="160" x2="454" y2="160" stroke="var(--line)"/>
+<text x="590" y="150" font-size="12" font-weight="700" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1.6">MODEL</text>
+<line x1="590" y1="160" x2="1230" y2="160" stroke="var(--line)"/>
+<text x="1340" y="150" font-size="12" font-weight="700" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1.6">OUTPUTS</text>
+<line x1="1340" y1="160" x2="1712" y2="160" stroke="var(--line)"/>
+<g>
+<rect x="24" y="180" width="430" height="104" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<rect x="24" y="180" width="8" height="104" rx="1" fill="var(--c-pack)"/>
+<text x="50" y="210" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Pack</text>
+<text x="50" y="236" font-size="13.5" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">2026 132S3P RS50 or 2025 130S5P P30B</text>
+<text x="50" y="258" font-size="13" font-weight="400" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">6 × 22S3P modules · cell geometry</text>
+<g>
+<rect x="24" y="300" width="430" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<rect x="24" y="300" width="8" height="120" rx="1" fill="var(--c-drive)"/>
+<text x="50" y="330" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Drive cycle</text>
+<text x="50" y="356" font-size="13.5" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">LHR logs, MI 26 events, synthetic, constant</text>
+<text x="50" y="378" font-size="13" font-weight="400" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Logged power (kW) or current · RMS · regen peak</text>
+<g>
+<rect x="24" y="436" width="430" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<rect x="24" y="436" width="8" height="120" rx="1" fill="var(--c-env)"/>
+<text x="50" y="466" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Environment and cooling</text>
+<text x="50" y="492" font-size="13.5" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Ambient 15–45 °C</text>
+<text x="50" y="514" font-size="13" font-weight="400" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Fans: airflow per module · Passive: case-wall UA</text>
+<g>
+<rect x="24" y="572" width="430" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<rect x="24" y="572" width="8" height="150" rx="1" fill="var(--c-cell)"/>
+<text x="50" y="602" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Cell physics</text>
+<text x="50" y="628" font-size="13.5" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Cell-to-cell R spread · k radial / axial</text>
+<text x="50" y="650" font-size="13" font-weight="400" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Foil-to-can and collector-to-cap contact · heat factor</text>
+<text x="50" y="669" font-size="13" font-weight="400" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">· heat capacity · entropic heat on/off</text>
+<g>
+<rect x="24" y="738" width="430" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<rect x="24" y="738" width="8" height="120" rx="1" fill="var(--c-data)"/>
+<text x="50" y="768" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Cell test data (built in)</text>
+<text x="50" y="794" font-size="13.5" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">DCIR maps vs T, SOC and current</text>
+<text x="50" y="816" font-size="13" font-weight="400" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">OCV vs SOC · dU/dT vs SOC · cell capacity</text>
+<path d="M460 560 L570 560" stroke="var(--ink3)" stroke-width="2.4" fill="none"  marker-end="url(#ah)"/>
+<g>
+<rect x="590" y="180" width="640" height="92" rx="3" fill="var(--stage)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<text x="612" y="210" font-size="13" font-weight="700" fill="var(--accent-ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">0</text>
+<circle cx="620" cy="206" r="13" fill="var(--accent)"/>
+<text x="620" y="211" font-size="13" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">0</text>
+<text x="644" y="211" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Set up once, on any input change</text>
+<text x="644" y="236" font-size="13.5" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Lay out cells and airflow rows · seed random R spread per cell</text>
+<text x="644" y="256" font-size="13.5" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Build the thermal network (53 nodes per cell) · build the current profile</text>
+<path d="M910.0 272 L910.0 306" stroke="var(--ink3)" stroke-width="1.8" fill="none"  marker-end="url(#ah)"/>
+<rect x="576" y="306" width="690" height="1064" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="598" y="332" font-size="11.5" font-weight="700" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1.6">EVERY TIME STEP</text>
+<g>
+<rect x="590" y="350" width="640" height="132" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<circle cx="620" cy="380" r="14" fill="var(--ink)"/>
+<text x="620" y="385" font-size="14" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">1</text>
+<text x="646" y="385" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Cell resistance</text>
+<text x="612" y="416" font-size="13.5" font-weight="600" fill="var(--ink)" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="0">R = heat factor × spread × DCIR(T, SOC, I), per jelly-roll node</text>
+<text x="612" y="440" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Uses each node&#x27;s own temperature, so hot cells get cheaper to push current through</text>
+<circle cx="1208" cy="380" r="7" fill="var(--c-data)"/>
+<circle cx="1188" cy="380" r="7" fill="var(--c-cell)"/>
+<circle cx="1168" cy="380" r="7" fill="var(--c-pack)"/>
+<path d="M910.0 484 L910.0 502" stroke="var(--ink3)" stroke-width="1.8" fill="none"  marker-end="url(#ah)"/>
+<g>
+<rect x="590" y="504" width="640" height="132" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<circle cx="620" cy="534" r="14" fill="var(--ink)"/>
+<text x="620" y="539" font-size="14" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">2</text>
+<text x="646" y="539" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Pack current</text>
+<text x="612" y="570" font-size="13.5" font-weight="600" fill="var(--ink)" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="0">I = (Voc − √(Voc² − 4·Rt·P)) ÷ 2Rt   (or the profile current)</text>
+<text x="612" y="594" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Voc from OCV(SOC); BMS cuts discharge when any cell hits 3 % SOC</text>
+<circle cx="1208" cy="534" r="7" fill="var(--c-data)"/>
+<circle cx="1188" cy="534" r="7" fill="var(--c-drive)"/>
+<path d="M910.0 638 L910.0 656" stroke="var(--ink3)" stroke-width="1.8" fill="none"  marker-end="url(#ah)"/>
+<g>
+<rect x="590" y="658" width="640" height="132" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<circle cx="620" cy="688" r="14" fill="var(--ink)"/>
+<text x="620" y="693" font-size="14" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">3</text>
+<text x="646" y="693" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Share current in each parallel group</text>
+<text x="612" y="724" font-size="13.5" font-weight="600" fill="var(--ink)" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="0">I(cell) ∝ 1 ÷ (R + 2·R(weld))</text>
+<text x="612" y="748" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">A lower-resistance cell carries more of the group current</text>
+<circle cx="1208" cy="688" r="7" fill="var(--c-pack)"/>
+<path d="M910.0 792 L910.0 810" stroke="var(--ink3)" stroke-width="1.8" fill="none"  marker-end="url(#ah)"/>
+<g>
+<rect x="590" y="812" width="640" height="132" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<circle cx="620" cy="842" r="14" fill="var(--ink)"/>
+<text x="620" y="847" font-size="14" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">4</text>
+<text x="646" y="847" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Heat and charge</text>
+<text x="612" y="878" font-size="13.5" font-weight="600" fill="var(--ink)" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="0">q = I²·R  +  I²·R(weld)  −  I·T·dU/dT</text>
+<text x="612" y="902" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Ohmic + reversible (entropic) heat; SOC falls by I·dt ÷ capacity</text>
+<circle cx="1208" cy="842" r="7" fill="var(--c-data)"/>
+<circle cx="1188" cy="842" r="7" fill="var(--c-cell)"/>
+<path d="M910.0 946 L910.0 964" stroke="var(--ink3)" stroke-width="1.8" fill="none"  marker-end="url(#ah)"/>
+<g>
+<rect x="590" y="966" width="640" height="132" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<circle cx="620" cy="996" r="14" fill="var(--ink)"/>
+<text x="620" y="1001" font-size="14" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">5</text>
+<text x="646" y="1001" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Heat flow through the pack</text>
+<text x="612" y="1032" font-size="13.5" font-weight="600" fill="var(--ink)" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="0">Conduction in each cell · air gaps and radiation between cells</text>
+<text x="612" y="1056" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Convection to the air · implicit Gauss–Seidel solve of every node</text>
+<circle cx="1208" cy="996" r="7" fill="var(--c-pack)"/>
+<circle cx="1188" cy="996" r="7" fill="var(--c-cell)"/>
+<path d="M910.0 1100 L910.0 1118" stroke="var(--ink3)" stroke-width="1.8" fill="none"  marker-end="url(#ah)"/>
+<g>
+<rect x="590" y="1120" width="640" height="132" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<circle cx="620" cy="1150" r="14" fill="var(--ink)"/>
+<text x="620" y="1155" font-size="14" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">6</text>
+<text x="646" y="1155" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Air or enclosure</text>
+<text x="612" y="1186" font-size="13.5" font-weight="600" fill="var(--ink)" text-anchor="start" font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="0">Fans: Nu = C·Re^0.6·Pr^0.36  (Žukauskas tube bank) → h</text>
+<text x="612" y="1210" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Air heats row by row: Tout = Tin + (Ts − Tin)(1 − e^(−hA ÷ ṁcp))</text>
+<text x="612" y="1229" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Passive: sealed case, heat leaves through the walls only</text>
+<circle cx="1208" cy="1150" r="7" fill="var(--c-env)"/>
+<g>
+<rect x="590" y="1274" width="640" height="70" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<circle cx="620" cy="1302" r="14" fill="var(--ink)"/>
+<text x="620" y="1307" font-size="14" font-weight="700" fill="var(--accent-ink)" text-anchor="middle" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">7</text>
+<text x="646" y="1307" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Log and advance</text>
+<text x="612" y="1332" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">10 s rolling averages of R and heat · energy and history · t = t + dt</text>
+<path d="M1230 1309 H1248 V380 H1233" stroke="var(--ink3)" stroke-width="1.8" fill="none" marker-end="url(#ah)" stroke-dasharray="5 4"/>
+<text transform="translate(1264,812) rotate(-90)" font-size="12" font-weight="600" fill="var(--ink3)" text-anchor="middle" font-family="Inter,system-ui,sans-serif" letter-spacing="1.2">REPEAT</text>
+<g>
+<rect x="1340" y="180" width="372" height="86" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<text x="1362" y="212" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">3D pack view</text>
+<text x="1362" y="236" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Cells coloured by temperature, with</text>
+<text x="1362" y="255" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">airflow arrows</text>
+<g>
+<rect x="1340" y="282" width="372" height="100" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<text x="1362" y="314" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Temperature chart</text>
+<text x="1362" y="338" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Jelly roll, can surface, BMS terminal,</text>
+<text x="1362" y="357" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">air out · 60 °C limit</text>
+<g>
+<rect x="1340" y="398" width="372" height="86" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<text x="1362" y="430" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Hottest cell section</text>
+<text x="1362" y="454" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Radial and axial temperature inside one</text>
+<text x="1362" y="473" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">cell</text>
+<g>
+<rect x="1340" y="500" width="372" height="100" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<text x="1362" y="532" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">DCIR and heat maps</text>
+<text x="1362" y="556" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Where the hottest cell sits on each map</text>
+<text x="1362" y="575" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">over the run</text>
+<g>
+<rect x="1340" y="616" width="372" height="108" rx="3" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2" />
+</g>
+<text x="1362" y="648" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Readouts</text>
+<text x="1362" y="672" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Time · hottest cell core · energy left</text>
+<text x="1362" y="691" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">(pack voltage and current under More</text>
+<text x="1362" y="710" font-size="13" font-weight="400" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">readouts)</text>
+<path d="M1284 560 L1332 560" stroke="var(--ink3)" stroke-width="2.4" fill="none"  marker-end="url(#ah)"/>
+<text x="24" y="1436" font-size="11.5" font-weight="700" fill="var(--ink3)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="1.4">DOTS SHOW WHICH INPUT GROUP EACH STEP USES</text>
+<circle cx="31" cy="1460" r="7" fill="var(--c-pack)"/>
+<text x="44" y="1465" font-size="13" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Pack</text>
+<circle cx="95.4" cy="1460" r="7" fill="var(--c-drive)"/>
+<text x="108.4" y="1465" font-size="13" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Drive cycle</text>
+<circle cx="213.0" cy="1460" r="7" fill="var(--c-env)"/>
+<text x="226.0" y="1465" font-size="13" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Environment</text>
+<circle cx="330.6" cy="1460" r="7" fill="var(--c-cell)"/>
+<text x="343.6" y="1465" font-size="13" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Cell physics</text>
+<circle cx="455.8" cy="1460" r="7" fill="var(--c-data)"/>
+<text x="468.8" y="1465" font-size="13" font-weight="500" fill="var(--ink2)" text-anchor="start" font-family="Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif" letter-spacing="0">Test data</text>
+</svg></div></div><!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics --></body></html>
