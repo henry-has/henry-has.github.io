@@ -26,6 +26,11 @@ td:last-child{color:#555}
 .m{color:#555}
 .t{width:112px}
 .t img{width:96px;height:72px;object-fit:cover;background:#eee}
+tbody tr{position:relative}
+tbody td:nth-child(2) a::after{content:"";position:absolute;inset:0}
+tbody tr:hover{background:#f6f6f4}
+tbody tr:hover td:nth-child(2) a{text-decoration:underline;text-underline-offset:3px}
+tbody tr:focus-within{outline:2px solid #111;outline-offset:-2px}
 @media(max-width:640px){header{flex-direction:column}.ph{width:160px}td:last-child,th:last-child{display:none}}
 @media(prefers-color-scheme:dark){
 body{color:#e6e6e3;background:#121212}
@@ -35,6 +40,8 @@ header p{color:#c8c8c4}
 th{color:#777;border-bottom-color:#555}
 td{border-bottom-color:#262626}
 .t img{background:#222}
+tbody tr:hover{background:#1a1a1a}
+tbody tr:focus-within{outline-color:#fff}
 }
 </style>
 </head>
