@@ -3,22 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>henry-has</title>
+<title>Henry Haskins</title>
+<meta name="description" content="Henry Haskins, mechanical engineering at UT Austin. Battery work for Longhorn Racing Formula SAE Electric.">
 <style>
 body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#111;background:#fff}
 @media (prefers-color-scheme: dark){body{color:#eee;background:#161616}a{color:#6aa5ef}}
-h1{font-size:20px}
+h1{font-size:20px;margin:0 0 2px}
+h2{font-size:16px;margin:28px 0 8px}
+.top{display:flex;gap:20px;align-items:flex-start}
+.top img{width:132px;height:176px;object-fit:cover;flex:none;border-radius:2px}
+.sub{margin:0;color:#555}
+@media (prefers-color-scheme: dark){.sub{color:#aaa}}
+.top p{margin:10px 0 0}
+ul{padding-left:20px}
 li{margin:6px 0}
+@media (max-width:480px){.top{flex-direction:column-reverse}.top img{width:120px;height:160px}}
 </style>
 </head>
 <body>
-<h1>Projects</h1>
+<div class="top">
+<div>
+<h1>Henry Haskins</h1>
+<p class="sub">Mechanical Engineering, UT Austin, Dec 2028</p>
+<p>I work on the battery for Longhorn Racing's Formula SAE Electric car. Right now that's the 2027 high-voltage module: busbars, current collectors, and the structural model they sit in. Before that I built the 2026 low-voltage battery and ran the fuse testing for the 2026 HV module.</p>
+<p><a href="mailto:henrylockehaskins@gmail.com">henrylockehaskins@gmail.com</a> · <a href="https://github.com/henry-has">GitHub</a></p>
+</div>
+<img src="img/henry.jpg" width="540" height="720" alt="Henry Haskins at the Longhorn Racing car unveil">
+</div>
+
+<h2>Projects</h2>
 <ul>
 <li><a href="hv-battery-module-2027/">2027 High-Voltage Battery Module</a>: Owned FSAE HV module design.</li>
 <li><a href="lv-battery-2026/">2026 Low-Voltage Battery</a>: Owned FSAE LV battery design and build.</li>
 <li><a href="nickel-fuse-testing/">Nickel Fuse Testing</a>: Owned FSAE HV fusing.</li>
 <li><a href="rs50-pack-sim/">RS50 Pack Thermal Sim</a>: 3D thermal model of a 132S3P accumulator.</li>
-<li><a href="spotweld/">Spotweld</a>: a fun, challenging battery layout packaging optimization game.</li>
+</ul>
+
+<h2>Other</h2>
+<ul>
+<li><a href="spotweld/">Spotweld</a>: a battery layout packaging game I made.</li>
 <li><a href="photography/">Photography</a>: Personal portfolio.</li>
 </ul>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
