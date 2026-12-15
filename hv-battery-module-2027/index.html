@@ -66,14 +66,15 @@ dd,figcaption,.stats div{color:#aaa}
 <dt>Busbars</dt><dd>Laser-cut nickel with fusible links, plus low-profile current collectors.</dd>
 <dt>Case attachment</dt><dd>FR4 pin, sized for 20&nbsp;g in the direction of removal.</dd>
 <dt>Cooling baffle</dt><dd>3D-printed, steers air between the cells.</dd>
-<dt>Model</dt><dd>Equation-driven SolidWorks model with a linked structural workbook.</dd>
+<dt>Battery model</dt><dd>Built the <a href="../rs50-pack-sim/">pack thermal simulator</a> used to check cooling.</dd>
+<dt>CAD</dt><dd>Equation-driven SolidWorks model with a linked structural workbook.</dd>
 <dt>Design limits</dt><dd>40&nbsp;g buckling, thermal, and electrical safety.</dd>
 </dl>
 </section>
 
 <section>
 <h2>Busbars</h2>
-<p>Each narrow neck is a fusible link, sized from my <a href="../nickel-fuse-testing/">controlled-current fuse testing</a>. Simulation shows current concentrating in the links as intended, with a peak temperature rise of 4.2&nbsp;°C.</p>
+<p>Fusible links sized from my <a href="../nickel-fuse-testing/">controlled-current fuse testing</a>. Peak temperature rise: 4.2&nbsp;°C.</p>
 <div class="figs c2 sim">
 <figure><img src="busbar-current.png" width="600" height="1346" alt="Current density plot of one nickel busbar: highest in the narrow fusible-link necks" loading="lazy"><figcaption>Current density</figcaption></figure>
 <figure><img src="busbar-temp.png" width="600" height="1346" alt="Temperature rise plot of the same busbar, peaking at 4.2 degrees C near the last link" loading="lazy"><figcaption>Temperature rise</figcaption></figure>
@@ -81,21 +82,12 @@ dd,figcaption,.stats div{color:#aaa}
 </section>
 
 <section>
-<h2>Bigger cells, same depth</h2>
-<div class="row">
-<p>The pack moved from 18650 to taller 21700 cells. Recessing the PEM studs and nuts into the current collectors kept the module no deeper than last year's.</p>
-<figure><img src="pem-recess.png" width="719" height="485" alt="CAD section through a module terminal: PEM stud and nut sitting in a recess, with the recess outlined in red" loading="lazy"><figcaption>Terminal section. Red marks the recess.</figcaption></figure>
-</div>
-</section>
-
-<section>
-<h2>PEM torque-out testing</h2>
-<p>The recessed studs sit in soft 1100-H14 aluminum, so I tested them in our material. They need to hold well above the locknut's ~2.3&nbsp;N·m prevailing torque.</p>
+<h2>Recessed PEM studs</h2>
+<p>Kept the module no deeper than last year's despite moving from 18650 to 21700 cells. Torque-out tested in our 1100-H14 aluminum.</p>
 <div class="stats">
 <div><b>8&nbsp;N·m</b>M5, no pull-through</div>
 <div><b>~13&nbsp;N·m</b>M5 pull-through</div>
-<div><b>&gt;6&nbsp;N·m</b>M4, bolt broke first</div>
-<div><b>0</b>spin-outs</div>
+<div><b>~2.3&nbsp;N·m</b>needed (locknut)</div>
 </div>
 <div class="figs c2">
 <figure><img src="torque-m5-8nm.jpg" width="720" height="900" alt="Digital torque wrench reading 8.00 newton-metres on an M5 PEM stud test" loading="lazy"><figcaption>M5 at 8.00&nbsp;N·m</figcaption></figure>
@@ -106,14 +98,14 @@ dd,figcaption,.stats div{color:#aaa}
 <section>
 <h2>Case attachment</h2>
 <div class="row">
-<p>Each module locks to the case with a custom FR4 pin, sized for 20&nbsp;g in the direction of removal. I chose FR4 over PEI, and it's nonconductive, so a dropped pin can't put metal in an open module bay.</p>
+<p>Custom FR4 pin, sized for 20&nbsp;g in the direction of removal. Chosen over PEI; nonconductive, so nothing metal can drop into an open module bay.</p>
 <figure><img src="case-pin.png" width="560" height="360" alt="Close-up render of the FR4 pin passing through the module's case-attachment tab" loading="lazy"><figcaption>Case-attachment pin</figcaption></figure>
 </div>
 </section>
 
 <section>
 <h2>Cooling</h2>
-<p>A 3D-printed wavy baffle stops air from bypassing down the sides and forces it between the cells, like flow across a staggered tube bank. I sized the gaps with the Žukauskas correlations and checked cooling in the <a href="../rs50-pack-sim/">pack simulator</a>.</p>
+<p>Wavy 3D-printed baffle forces air between the cells like a staggered tube bank (Žukauskas correlations). Validated in my <a href="../rs50-pack-sim/">pack thermal simulator</a>.</p>
 <div class="figs c3">
 <figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour across the module's cell array" loading="lazy"><figcaption>Static pressure across the cell bank</figcaption></figure>
 <figure><img src="dcir-surface.png" width="571" height="412" alt="Cell DCIR surface plotted against temperature and state of charge" loading="lazy"><figcaption>Cell DCIR vs. temperature and SOC, the simulator's heat input</figcaption></figure>
