@@ -3,25 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2027 High-Voltage Battery Module</title>
+<title>2027 High-Voltage Battery Module · Henry Haskins</title>
+<meta name="description" content="2027 Longhorn Racing FSAE Electric high-voltage battery module: CNC FR4 cell carriers and laser-cut nickel busbars, sized for 40 g buckling, thermal, and electrical-safety limits.">
 <style>
-body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#111;background:#fff}
-@media (prefers-color-scheme: dark){body{color:#eee;background:#161616}a{color:#6aa5ef}}
-h1{font-size:20px}
-figure{margin:20px 0}
+*{box-sizing:border-box}
+body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:960px;margin:56px auto;padding:0 24px;color:#111;background:#fff}
+a{color:#111}
 img{display:block;max-width:100%;height:auto}
-figcaption{font-size:13px;color:#666;margin-top:4px}
-@media (prefers-color-scheme: dark){figcaption{color:#aaa}}
+.back,.m{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
+.back{text-decoration:none}
+.back:hover{text-decoration:underline}
+h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
+.lede{font-size:18px;margin:0 0 6px;max-width:720px}
+.m{margin:0 0 32px}
+.hero{margin:0 0 56px}
+h2{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666;font-weight:400;margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid #111}
+section{margin:0 0 56px}
+dl{margin:0;display:grid;grid-template-columns:200px 1fr}
+dt,dd{margin:0;padding:14px 0;border-bottom:1px solid #e5e5e5}
+dt{font-weight:500;padding-right:24px}
+dd{color:#444}
+figure{margin:0}
+.figs{display:grid;grid-template-columns:3fr 2fr;gap:32px;margin-top:20px;align-items:start}
+.figs img{width:100%;border:1px solid #e5e5e5}
+figcaption{font-size:14px;color:#555;margin-top:8px}
+@media(max-width:680px){body{margin:32px auto;padding:0 18px}h1{font-size:24px}dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:2px}dd{padding-top:0}.figs{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){
+body{color:#e6e6e3;background:#121212}
+a,h1{color:#fff}
+.back,.m,h2{color:#999}
+h2{border-bottom-color:#555}
+dt,dd{border-bottom-color:#262626}
+dd,figcaption{color:#aaa}
+.lede{color:#d6d6d2}
+.figs img{border-color:#262626}
+.hero img{border-radius:2px}
+}
 </style>
 </head>
 <body>
-<p><a href="../">&larr; Projects</a></p>
+<a class="back" href="../">&larr; Henry Haskins</a>
+
 <h1>2027 High-Voltage Battery Module</h1>
-<figure><img src="module-cad.png" width="957" height="544" alt="Battery module CAD" loading="lazy"></figure>
-<figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour" loading="lazy"></figure>
-<figure><img src="dcir-surface.png" width="571" height="412" alt="DCIR vs temperature and SOC" loading="lazy"></figure>
-<p>Designed custom laser-cut nickel busbars and low-profile current collectors around cell geometry, current-path sizing, electrical safety, and packaging constraints.</p>
-<p>Built an equation-driven SolidWorks model and linked structural workbook for 40 g load cases; supply geometry and analysis for team architecture and cooling studies.</p>
+<p class="lede">Owned design of the CNC FR4 cell carriers and laser-cut nickel busbars for Longhorn Racing's 2027 Formula SAE Electric accumulator.</p>
+<p class="m">In design · fabrication for the 2027 car</p>
+
+<figure class="hero"><img src="module-render.jpg" width="1600" height="1127" alt="Render of the 2027 battery module: FR4 cell carriers, wavy laser-cut nickel busbars joining the cells, BMS board on top, and two lifting straps"></figure>
+
+<section>
+<h2>What I owned</h2>
+<dl>
+<dt>Cell carriers</dt><dd>CNC-cut FR4 carriers that hold every cell in place and form the module's structure.</dd>
+<dt>Busbars</dt><dd>Custom laser-cut nickel busbars and low-profile current collectors, shaped around cell geometry and sized for the current path.</dd>
+<dt>Model</dt><dd>Equation-driven SolidWorks model with a linked structural workbook, driven by cell spacing and count.</dd>
+</dl>
+</section>
+
+<section>
+<h2>Design limits</h2>
+<dl>
+<dt>Structure</dt><dd>Sized for 40&nbsp;g buckling load cases.</dd>
+<dt>Thermal</dt><dd>Geometry fed into the team's cooling and pack thermal studies.</dd>
+<dt>Electrical safety</dt><dd>Busbar spacing and current-path sizing set by electrical-safety constraints.</dd>
+</dl>
+</section>
+
+<section>
+<h2>Analysis</h2>
+<div class="figs">
+<figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour across the module's cell array" loading="lazy"><figcaption>Static pressure through the module's cooling path.</figcaption></figure>
+<figure><img src="dcir-surface.png" width="571" height="412" alt="Cell DCIR surface plotted against temperature and state of charge" loading="lazy"><figcaption>Cell DCIR vs. temperature and SOC, used in the <a href="../rs50-pack-sim/">pack simulator</a>.</figcaption></figure>
+</div>
+</section>
+
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
