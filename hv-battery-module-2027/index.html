@@ -4,40 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 High-Voltage Battery Module · Henry Haskins</title>
-<meta name="description" content="2027 Longhorn Racing FSAE Electric high-voltage battery module: CNC FR4 cell carriers and laser-cut nickel busbars, sized for 40 g buckling, thermal, and electrical-safety limits.">
+<meta name="description" content="2027 Longhorn Racing FSAE Electric high-voltage battery module: CNC FR4 cell carriers, laser-cut nickel busbars, recessed PEM studs, and a 3D-printed cooling baffle.">
 <style>
 *{box-sizing:border-box}
 body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:960px;margin:56px auto;padding:0 24px;color:#111;background:#fff}
 a{color:#111}
 img{display:block;max-width:100%;height:auto}
-.back,.m{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
+.back,.m,h2{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
 .back{text-decoration:none}
 .back:hover{text-decoration:underline}
 h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .lede{font-size:18px;margin:0 0 6px;max-width:720px}
 .m{margin:0 0 32px}
 .hero{margin:0 0 56px}
-h2{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666;font-weight:400;margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid #111}
-section{margin:0 0 56px}
-dl{margin:0;display:grid;grid-template-columns:200px 1fr}
+h2{font-weight:400;margin:0 0 20px;padding-bottom:8px;border-bottom:1px solid #111}
+h3{font-size:18px;font-weight:600;margin:0 0 8px}
+section{margin:0 0 64px}
+section p{margin:0 0 12px;max-width:680px;color:#333}
+dl{margin:-20px 0 0;display:grid;grid-template-columns:200px 1fr}
 dt,dd{margin:0;padding:14px 0;border-bottom:1px solid #e5e5e5}
 dt{font-weight:500;padding-right:24px}
 dd{color:#444}
 figure{margin:0}
-.figs{display:grid;grid-template-columns:3fr 2fr;gap:32px;margin-top:20px;align-items:start}
-.figs img{width:100%;border:1px solid #e5e5e5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.figs{display:grid;gap:16px;margin-top:20px}
+.figs.c2{grid-template-columns:1fr 1fr;max-width:560px}
+.figs.c3{grid-template-columns:3fr 2fr}
+figure img{width:100%;border:1px solid #e5e5e5}
+.hero img{border:0}
 figcaption{font-size:14px;color:#555;margin-top:8px}
-@media(max-width:680px){body{margin:32px auto;padding:0 18px}h1{font-size:24px}dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:2px}dd{padding-top:0}.figs{grid-template-columns:1fr}}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:16px 0 4px}
+.stats div{font-size:14px;color:#555}
+.stats b{display:block;font-size:26px;font-weight:600;color:#111;line-height:1.2}
+@media(max-width:720px){body{margin:32px auto;padding:0 18px}h1{font-size:24px}dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:2px}dd{padding-top:0}.row,.figs.c3{grid-template-columns:1fr}}
 @media(prefers-color-scheme:dark){
 body{color:#e6e6e3;background:#121212}
-a,h1{color:#fff}
+a,h1,h3,.stats b{color:#fff}
 .back,.m,h2{color:#999}
 h2{border-bottom-color:#555}
-dt,dd{border-bottom-color:#262626}
-dd,figcaption{color:#aaa}
+dt,dd,figure img{border-color:#262626}
+section p{color:#c8c8c4}
+dd,figcaption,.stats div{color:#aaa}
 .lede{color:#d6d6d2}
-.figs img{border-color:#262626}
-.hero img{border-radius:2px}
 }
 </style>
 </head>
@@ -55,24 +63,45 @@ dd,figcaption{color:#aaa}
 <dl>
 <dt>Cell carriers</dt><dd>CNC-cut FR4 carriers that hold every cell in place and form the module's structure.</dd>
 <dt>Busbars</dt><dd>Custom laser-cut nickel busbars and low-profile current collectors, shaped around cell geometry and sized for the current path.</dd>
+<dt>Cooling baffle</dt><dd>3D-printed wavy baffle that steers air between the cells.</dd>
 <dt>Model</dt><dd>Equation-driven SolidWorks model with a linked structural workbook, driven by cell spacing and count.</dd>
+<dt>Design limits</dt><dd>Sized for 40&nbsp;g buckling, thermal, and electrical-safety limits.</dd>
 </dl>
 </section>
 
 <section>
-<h2>Design limits</h2>
-<dl>
-<dt>Structure</dt><dd>Sized for 40&nbsp;g buckling load cases.</dd>
-<dt>Thermal</dt><dd>Geometry fed into the team's cooling and pack thermal studies.</dd>
-<dt>Electrical safety</dt><dd>Busbar spacing and current-path sizing set by electrical-safety constraints.</dd>
-</dl>
+<h2>Bigger cells, same depth</h2>
+<div class="row">
+<div>
+<h3>18650 to 21700 without a deeper module</h3>
+<p>This year the pack moved to larger 21700 cells. Taller cells would normally make the module deeper, which costs space in the battery case.</p>
+<p>I recessed the PEM studs and their nuts into the current collectors, so the terminal hardware sits inside the module instead of on top of it. The module stays no deeper than last year's.</p>
+</div>
+<figure><img src="pem-recess.png" width="719" height="485" alt="CAD section through a module terminal: PEM stud and nut sitting in a recess, with the recess outlined in red" loading="lazy"><figcaption>Section through a terminal. The red line marks the recess.</figcaption></figure>
+</div>
 </section>
 
 <section>
-<h2>Analysis</h2>
-<div class="figs">
-<figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour across the module's cell array" loading="lazy"><figcaption>Static pressure through the module's cooling path.</figcaption></figure>
-<figure><img src="dcir-surface.png" width="571" height="412" alt="Cell DCIR surface plotted against temperature and state of charge" loading="lazy"><figcaption>Cell DCIR vs. temperature and SOC, used in the <a href="../rs50-pack-sim/">pack simulator</a>.</figcaption></figure>
+<h2>PEM torque-out testing</h2>
+<p>Recessing the studs put them in soft 1100-H14 aluminum, so I tested our actual material instead of trusting the published PEM data. The studs need to hold well above the locknut's prevailing torque (about 2.3&nbsp;N·m) so the nut can clamp the terminal busbars tight.</p>
+<div class="stats">
+<div><b>8&nbsp;N·m</b>M5 held, no pull-through</div>
+<div><b>~13&nbsp;N·m</b>M5 eventual pull-through</div>
+<div><b>&gt;6&nbsp;N·m</b>M4, bolt failed first</div>
+<div><b>0</b>studs spun out</div>
+</div>
+<div class="figs c2">
+<figure><img src="torque-m5-8nm.jpg" width="720" height="900" alt="Digital torque wrench reading 8.00 newton-metres on an M5 PEM stud test" loading="lazy"><figcaption>M5 at 8.00&nbsp;N·m with no pull-through.</figcaption></figure>
+<figure><img src="torque-m5-peak.jpg" width="720" height="900" alt="Digital torque wrench reading 13.41 newton-metres on the aluminum test coupon" loading="lazy"><figcaption>M5 near its peak, about 13.4&nbsp;N·m, on the aluminum coupon.</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>Cooling</h2>
+<p>Without a baffle, most of the air slips down the sides of the module and barely touches the middle cells. A 3D-printed wavy baffle closes those gaps and forces the air to weave between the cells, the way air crosses a staggered bank of tubes in a heat exchanger. I sized the gaps with the Žukauskas tube-bank correlations, then checked the cooling in the <a href="../rs50-pack-sim/">pack simulator</a>.</p>
+<div class="figs c3">
+<figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour across the module's cell array" loading="lazy"><figcaption>Static pressure falling steadily as air crosses the cell bank.</figcaption></figure>
+<figure><img src="dcir-surface.png" width="571" height="412" alt="Cell DCIR surface plotted against temperature and state of charge" loading="lazy"><figcaption>Cell DCIR vs. temperature and SOC, the heat-generation input to the simulator.</figcaption></figure>
 </div>
 </section>
 
