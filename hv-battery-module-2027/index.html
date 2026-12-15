@@ -29,6 +29,7 @@ figure{margin:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
 .figs{display:grid;gap:16px;margin-top:20px}
 .figs.c2{grid-template-columns:1fr 1fr;max-width:560px}
+.figs.sim figure img{border:0}
 .figs.c3{grid-template-columns:3fr 2fr}
 figure img{width:100%;border:1px solid #e5e5e5}
 .hero img{border:0}
@@ -61,60 +62,61 @@ dd,figcaption,.stats div{color:#aaa}
 <section>
 <h2>What I owned</h2>
 <dl>
-<dt>Cell carriers</dt><dd>CNC-cut FR4 carriers that hold every cell in place and form the module's structure.</dd>
-<dt>Busbars</dt><dd>Custom laser-cut nickel busbars and low-profile current collectors, shaped around cell geometry and sized for the current path.</dd>
-<dt>Cooling baffle</dt><dd>3D-printed wavy baffle that steers air between the cells.</dd>
-<dt>Model</dt><dd>Equation-driven SolidWorks model with a linked structural workbook, driven by cell spacing and count.</dd>
-<dt>Case attachment</dt><dd>Custom FR4 pin that locks the module to the case, sized for 20&nbsp;g in the direction of removal.</dd>
-<dt>Design limits</dt><dd>Sized for 40&nbsp;g buckling, thermal, and electrical-safety limits.</dd>
+<dt>Cell carriers</dt><dd>CNC FR4, holds every cell and forms the structure.</dd>
+<dt>Busbars</dt><dd>Laser-cut nickel with fusible links, plus low-profile current collectors.</dd>
+<dt>Case attachment</dt><dd>FR4 pin, sized for 20&nbsp;g in the direction of removal.</dd>
+<dt>Cooling baffle</dt><dd>3D-printed, steers air between the cells.</dd>
+<dt>Model</dt><dd>Equation-driven SolidWorks model with a linked structural workbook.</dd>
+<dt>Design limits</dt><dd>40&nbsp;g buckling, thermal, and electrical safety.</dd>
 </dl>
+</section>
+
+<section>
+<h2>Busbars</h2>
+<p>Each narrow neck is a fusible link, sized from my <a href="../nickel-fuse-testing/">controlled-current fuse testing</a>. Simulation shows current concentrating in the links as intended, with a peak temperature rise of 4.2&nbsp;°C.</p>
+<div class="figs c2 sim">
+<figure><img src="busbar-current.png" width="600" height="1346" alt="Current density plot of one nickel busbar: highest in the narrow fusible-link necks" loading="lazy"><figcaption>Current density</figcaption></figure>
+<figure><img src="busbar-temp.png" width="600" height="1346" alt="Temperature rise plot of the same busbar, peaking at 4.2 degrees C near the last link" loading="lazy"><figcaption>Temperature rise</figcaption></figure>
+</div>
 </section>
 
 <section>
 <h2>Bigger cells, same depth</h2>
 <div class="row">
-<div>
-<h3>18650 to 21700 without a deeper module</h3>
-<p>This year the pack moved to larger 21700 cells. Taller cells would normally make the module deeper, which costs space in the battery case.</p>
-<p>I recessed the PEM studs and their nuts into the current collectors, so the terminal hardware sits inside the module instead of on top of it. The module stays no deeper than last year's.</p>
+<p>The pack moved from 18650 to taller 21700 cells. Recessing the PEM studs and nuts into the current collectors kept the module no deeper than last year's.</p>
+<figure><img src="pem-recess.png" width="719" height="485" alt="CAD section through a module terminal: PEM stud and nut sitting in a recess, with the recess outlined in red" loading="lazy"><figcaption>Terminal section. Red marks the recess.</figcaption></figure>
 </div>
-<figure><img src="pem-recess.png" width="719" height="485" alt="CAD section through a module terminal: PEM stud and nut sitting in a recess, with the recess outlined in red" loading="lazy"><figcaption>Section through a terminal. The red line marks the recess.</figcaption></figure>
+</section>
+
+<section>
+<h2>PEM torque-out testing</h2>
+<p>The recessed studs sit in soft 1100-H14 aluminum, so I tested them in our material. They need to hold well above the locknut's ~2.3&nbsp;N·m prevailing torque.</p>
+<div class="stats">
+<div><b>8&nbsp;N·m</b>M5, no pull-through</div>
+<div><b>~13&nbsp;N·m</b>M5 pull-through</div>
+<div><b>&gt;6&nbsp;N·m</b>M4, bolt broke first</div>
+<div><b>0</b>spin-outs</div>
+</div>
+<div class="figs c2">
+<figure><img src="torque-m5-8nm.jpg" width="720" height="900" alt="Digital torque wrench reading 8.00 newton-metres on an M5 PEM stud test" loading="lazy"><figcaption>M5 at 8.00&nbsp;N·m</figcaption></figure>
+<figure><img src="torque-m5-peak.jpg" width="720" height="900" alt="Digital torque wrench reading 13.41 newton-metres on the aluminum test coupon" loading="lazy"><figcaption>M5 near peak, ~13.4&nbsp;N·m</figcaption></figure>
 </div>
 </section>
 
 <section>
 <h2>Case attachment</h2>
 <div class="row">
-<div>
-<h3>Nonconductive pin, sized for 20&nbsp;g</h3>
-<p>Each module locks to the battery case with a custom FR4 pin, sized for 20&nbsp;g in the direction of removal.</p>
-<p>I went with FR4 over PEI for the pin. It's nonconductive, unlike a steel pin, so if it's dropped during maintenance nothing conductive can fall into an open module bay.</p>
-</div>
-<figure><img src="case-pin.png" width="560" height="360" alt="Close-up render of the FR4 pin passing through the module's case-attachment tab" loading="lazy"><figcaption>The case-attachment pin on top of the module.</figcaption></figure>
-</div>
-</section>
-
-<section>
-<h2>PEM torque-out testing</h2>
-<p>Recessing the studs put them in soft 1100-H14 aluminum, so I tested our actual material instead of trusting the published PEM data. The studs need to hold well above the locknut's prevailing torque (about 2.3&nbsp;N·m) so the nut can clamp the terminal busbars tight.</p>
-<div class="stats">
-<div><b>8&nbsp;N·m</b>M5 held, no pull-through</div>
-<div><b>~13&nbsp;N·m</b>M5 eventual pull-through</div>
-<div><b>&gt;6&nbsp;N·m</b>M4, bolt failed first</div>
-<div><b>0</b>studs spun out</div>
-</div>
-<div class="figs c2">
-<figure><img src="torque-m5-8nm.jpg" width="720" height="900" alt="Digital torque wrench reading 8.00 newton-metres on an M5 PEM stud test" loading="lazy"><figcaption>M5 at 8.00&nbsp;N·m with no pull-through.</figcaption></figure>
-<figure><img src="torque-m5-peak.jpg" width="720" height="900" alt="Digital torque wrench reading 13.41 newton-metres on the aluminum test coupon" loading="lazy"><figcaption>M5 near its peak, about 13.4&nbsp;N·m, on the aluminum coupon.</figcaption></figure>
+<p>Each module locks to the case with a custom FR4 pin, sized for 20&nbsp;g in the direction of removal. I chose FR4 over PEI, and it's nonconductive, so a dropped pin can't put metal in an open module bay.</p>
+<figure><img src="case-pin.png" width="560" height="360" alt="Close-up render of the FR4 pin passing through the module's case-attachment tab" loading="lazy"><figcaption>Case-attachment pin</figcaption></figure>
 </div>
 </section>
 
 <section>
 <h2>Cooling</h2>
-<p>Without a baffle, most of the air slips down the sides of the module and barely touches the middle cells. A 3D-printed wavy baffle closes those gaps and forces the air to weave between the cells, the way air crosses a staggered bank of tubes in a heat exchanger. I sized the gaps with the Žukauskas tube-bank correlations, then checked the cooling in the <a href="../rs50-pack-sim/">pack simulator</a>.</p>
+<p>A 3D-printed wavy baffle stops air from bypassing down the sides and forces it between the cells, like flow across a staggered tube bank. I sized the gaps with the Žukauskas correlations and checked cooling in the <a href="../rs50-pack-sim/">pack simulator</a>.</p>
 <div class="figs c3">
-<figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour across the module's cell array" loading="lazy"><figcaption>Static pressure falling steadily as air crosses the cell bank.</figcaption></figure>
-<figure><img src="dcir-surface.png" width="571" height="412" alt="Cell DCIR surface plotted against temperature and state of charge" loading="lazy"><figcaption>Cell DCIR vs. temperature and SOC, the heat-generation input to the simulator.</figcaption></figure>
+<figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour across the module's cell array" loading="lazy"><figcaption>Static pressure across the cell bank</figcaption></figure>
+<figure><img src="dcir-surface.png" width="571" height="412" alt="Cell DCIR surface plotted against temperature and state of charge" loading="lazy"><figcaption>Cell DCIR vs. temperature and SOC, the simulator's heat input</figcaption></figure>
 </div>
 </section>
 
