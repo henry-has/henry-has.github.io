@@ -261,7 +261,7 @@ GEO.Lj=GEO.zt-GEO.zb;
 const LAY=PACK==='p30b'?{mods:5,groups:26,perRow:5,ST:42,SL:14,modGap:30,vertLast:true,faceH:53.2}:{mods:6,groups:22,perRow:3,ST:36.12,SL:15.5,modGap:30};
 const NCELL=LAY.mods*LAY.groups*LAY.perRow;
 let GS_SWEEPS=3;const R_WELD=0.3e-3; // per terminal: 4 spot welds × ~1.2 mΩ in parallel (estimate)
-const CAP_AH=PACK==='p30b'?3.0:5.0, KS=40, G_GASKET=0.03, G_NI=0.08, H_JC=1500, RG=8.314;
+const CAP_AH=PACK==='p30b'?3.0:4.95, KS=40, G_GASKET=0.03, G_NI=0.08, H_JC=1500, RG=8.314;
 const C_COLL=17, A_COLL=3.0e-3;
 const VR=8, VZ=28, TILES_X=32;
 const TEX_W=VR*TILES_X, TEX_H=VZ*Math.ceil(NCELL/TILES_X);
