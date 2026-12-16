@@ -20,7 +20,7 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #e5e5e5;margin:0}
 .specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
 .desc{margin:14px 0 40px;font-size:15px;color:#444;max-width:720px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 72px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
 .card>img,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo img{width:100%;aspect-ratio:8/10;object-fit:contain}
@@ -74,47 +74,14 @@ figcaption,.stats div{color:#aaa}
 <dl class="specs"><div><dt>Cells</dt><dd>66 × RS50 21700</dd></div><div><dt>Layout</dt><dd>22s3p</dd></div><div><dt>Voltage</dt><dd>92.4 V max</dd></div><div><dt>Energy</dt><dd>~1.2 kWh</dd></div><div><dt>Mass</dt><dd>~6 kg</dd></div></dl>
 <p class="desc">One of six modules in the 2027 accumulator, built around Reliance RS50 cells. Each module stays under the rules' 120 V, 6 MJ and 12 kg limits.</p>
 <div class="cards">
-<div class="card"><div class="duo"><img src="busbar-current.png" alt="Busbar current density"><img src="busbar-temp.png" alt="Busbar temperature rise"></div><div><h3><a href="#busbars">Busbars</a></h3><p>Fusible links, with current and heat simulated.</p></div></div>
-<div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3><a href="#pem">Recessed PEM studs</a></h3><p>Torque-out tested on coupons of our own aluminum.</p></div></div>
-<div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3><a href="#case">Case attachment</a></h3><p>Nonconductive pin, sized for 20&nbsp;g.</p></div></div>
+<div class="card"><div class="duo"><img src="busbar-current.png" alt="Busbar current density"><img src="busbar-temp.png" alt="Busbar temperature rise"></div><div><h3>Busbars</h3><p>Fusible links, with current and heat simulated.</p></div></div>
+<div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3>Recessed PEM studs</h3><p>Torque-out tested on coupons of our own aluminum.</p></div></div>
+<div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3>Case attachment</h3><p>Nonconductive pin, sized for 20&nbsp;g.</p></div></div>
 <div class="card"><img src="carrier-crop.jpg" alt="" loading="lazy"><div><h3>Cell carriers</h3><p>CNC FR4 that holds every cell.</p></div></div>
-<div class="card"><img src="pressure-contour.jpg" alt="" loading="lazy"><div><h3><a href="#cooling">Cooling baffle</a></h3><p>Wavy air path, sized like a tube bank.</p></div></div>
-<div class="card"><img src="dcir-surface.png" alt="" style="object-fit:contain" loading="lazy"><div><h3><a href="#cooling">Pack simulator</a></h3><p>My own electro-thermal model checks the cooling.</p></div></div>
+<div class="card"><img src="pressure-contour.jpg" alt="" loading="lazy"><div><h3>Cooling baffle</h3><p>Wavy air path, sized like a tube bank.</p></div></div>
+<div class="card"><img src="dcir-surface.png" alt="" style="object-fit:contain" loading="lazy"><div><h3><a href="../rs50-pack-sim/">Pack simulator</a></h3><p>My own electro-thermal model checks the cooling.</p></div></div>
 </div>
 
-<section id="busbars">
-<h2>Busbars</h2>
-<p>Fusible links sized from my <a href="../nickel-fuse-testing/">controlled-current fuse testing</a>. Peak temperature rise: 4.2&nbsp;°C.</p>
-</section>
-
-<section id="pem">
-<h2>Recessed PEM studs</h2>
-<p>Kept the module no deeper than last year's despite moving from 18650 to 21700 cells.</p>
-<p>PEM's torque-out data is for harder aluminum, rated on the HRB scale. Our 1100-H14 is softer than that, so I assumed half the published strength, then ran my own torque-out tests on coupons of our material.</p>
-<div class="stats">
-<div><b>8&nbsp;N·m</b>M5, no pull-through</div>
-<div><b>~13&nbsp;N·m</b>M5 pull-through</div>
-<div><b>~2.3&nbsp;N·m</b>needed (locknut)</div>
-</div>
-<div class="figs c2">
-<figure><img src="torque-m5-8nm.jpg" width="720" height="900" alt="Digital torque wrench reading 8.00 newton-metres on an M5 PEM stud test" loading="lazy"><figcaption>M5 at 8.00&nbsp;N·m</figcaption></figure>
-<figure><img src="torque-m5-peak.jpg" width="720" height="900" alt="Digital torque wrench reading 13.41 newton-metres on the aluminum test coupon" loading="lazy"><figcaption>M5 near peak, ~13.4&nbsp;N·m</figcaption></figure>
-</div>
-</section>
-
-<section id="case">
-<h2>Case attachment</h2>
-<p>Custom FR4 pin, sized for 20&nbsp;g in the direction of removal. Chosen over PEI; nonconductive, so nothing metal can drop into an open module bay.</p>
-</section>
-
-<section id="cooling">
-<h2>Cooling</h2>
-<p>Wavy 3D-printed baffle forces air between the cells like a staggered tube bank (Žukauskas correlations). Validated in my <a href="../rs50-pack-sim/">pack thermal simulator</a>.</p>
-<div class="figs c3">
-<figure><img src="pressure-contour.jpg" width="766" height="322" alt="Static pressure contour across the module's cell array" loading="lazy"><figcaption>Static pressure across the cell bank</figcaption></figure>
-<figure><img src="dcir-surface.png" width="571" height="412" alt="Sponsor-provided cell DCIR surface as a function of state of charge, temperature, and power" loading="lazy"><figcaption>Sponsored cell DCIR power map: DCIR<sub>cell</sub>&nbsp;=&nbsp;<i>f</i>(SOC,&nbsp;<i>T</i>,&nbsp;<i>P</i>)</figcaption></figure>
-</div>
-</section>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
