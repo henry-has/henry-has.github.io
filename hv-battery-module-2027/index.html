@@ -19,7 +19,7 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .hero{margin:0 0 20px}
 .specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #e5e5e5;margin:0}
 .specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
-.desc{margin:14px 0 40px;font-size:15px;color:#444;max-width:720px}
+.desc{margin:16px 0 40px;font-size:15px;color:#444;max-width:720px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
 .card>img,.card>video,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
@@ -71,15 +71,14 @@ figcaption,.stats div{color:#aaa}
 <p class="m">In design · fabrication for the 2027 car</p>
 
 <img class="hero" src="module-render.jpg" width="1600" height="1127" alt="Render of the 2027 battery module: FR4 cell carriers, wavy laser-cut nickel busbars joining the cells, BMS board on top, and two lifting straps">
-<dl class="specs"><div><dt>Cells</dt><dd>66 × RS50 21700</dd></div><div><dt>Layout</dt><dd>22s3p</dd></div><div><dt>Voltage</dt><dd>92.4 V max</dd></div><div><dt>Energy</dt><dd>~1.2 kWh</dd></div><div><dt>Mass</dt><dd>~6 kg</dd></div></dl>
-<p class="desc">One of six modules in the 2027 accumulator, built around Reliance RS50 cells. Each module stays under the rules' 120 V, 6 MJ and 12 kg limits.</p>
+<p class="desc">One of six modules in the 2027 accumulator. 66 Reliance RS50 cells in 22s3p, 92.4&nbsp;V max, about 1.2&nbsp;kWh and 6&nbsp;kg.</p>
 <div class="cards">
 <div class="card"><div class="duo"><img src="busbar-current.png" alt="Busbar current density"><img src="busbar-temp.png" alt="Busbar temperature rise"></div><div><h3>Busbars</h3><p><a href="../nickel-fuse-testing/">Fusible links</a>, with current and heat simulated.</p></div></div>
 <div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3>Recessed PEM studs</h3><p>Torque-out tested on coupons of our own aluminum.</p></div></div>
-<div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3>Case attachment</h3><p>Nonconductive pin, sized for 20&nbsp;g.</p></div></div>
+<div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3>Case attachment</h3><p>Positive-locking, nonconductive pin, sized for 20&nbsp;g.</p></div></div>
 <div class="card"><img src="carrier-crop.jpg" alt="" loading="lazy"><div><h3>Cell carriers</h3><p>CNC FR4 that holds every cell.</p></div></div>
-<div class="card"><img src="pressure-contour.jpg" alt="" loading="lazy"><div><h3>Cooling baffle</h3><p>Wavy air path, sized like a tube bank.</p></div></div>
-<div class="card"><img src="dcir-surface.png" alt="" style="object-fit:contain" loading="lazy"><div><h3><a href="../rs50-pack-sim/">Pack simulator</a></h3><p>My own electro-thermal model checks the cooling.</p></div></div>
+<div class="card"><img src="baffle-crop.jpg" alt="" loading="lazy"><div><h3>Cooling baffle</h3><p>Wavy air path, sized like a tube bank.</p></div></div>
+<div class="card"><img src="dcir-surface.png" alt="" style="object-fit:contain" loading="lazy"><div><h3>Pack simulator</h3><p>My own <a href="../rs50-pack-sim/">electro-thermal model</a> validates the cooling.</p></div></div>
 </div>
 
 
