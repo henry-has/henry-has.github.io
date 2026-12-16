@@ -24,9 +24,9 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
 .card>img,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo img{width:100%;aspect-ratio:8/10;object-fit:contain}
-.card>div:last-child{padding:18px 22px 22px}.card h3{font-size:17px;margin:0 0 6px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.card>div:last-child{padding:16px 22px 18px}.card h3{font-size:17px;margin:0 0 2px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
 .card b{font-size:22px;font-weight:600;display:block;line-height:1.2}.card .k{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
-.card p{margin:4px 0 0;font-size:14px;color:#555}
+.card p{margin:0;font-size:15px;color:#555}
 section{scroll-margin-top:24px}
 h2{font-weight:400;margin:0 0 20px;padding-bottom:8px;border-bottom:1px solid #111}
 h3{font-size:18px;font-weight:600;margin:0 0 8px}
@@ -74,12 +74,12 @@ figcaption,.stats div{color:#aaa}
 <dl class="specs"><div><dt>Cells</dt><dd>66 × RS50 21700</dd></div><div><dt>Layout</dt><dd>22s3p</dd></div><div><dt>Voltage</dt><dd>92.4 V max</dd></div><div><dt>Energy</dt><dd>~1.2 kWh</dd></div><div><dt>Mass</dt><dd>~6 kg</dd></div></dl>
 <p class="desc">One of six modules in the 2027 accumulator, built around Reliance RS50 cells. Each module stays under the rules' 120 V, 6 MJ and 12 kg limits.</p>
 <div class="cards">
-<div class="card"><div class="duo"><img src="busbar-current.png" alt="Busbar current density"><img src="busbar-temp.png" alt="Busbar temperature rise"></div><div><h3><a href="#busbars">Busbars</a></h3><b>4.2&nbsp;°C</b><span class="k">peak temperature rise</span><p>Laser-cut nickel with fusible links sized from my <a href="../nickel-fuse-testing/">fuse testing</a>.</p></div></div>
-<div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3><a href="#pem">Recessed PEM studs</a></h3><b>8&nbsp;N·m</b><span class="k">held in coupon test, ~13 to pull through</span><p>Same module depth after moving from 18650 to 21700 cells.</p></div></div>
-<div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3><a href="#case">Case attachment</a></h3><b>20&nbsp;g</b><span class="k">direction of removal</span><p>Nonconductive FR4 pin, so no metal can drop into a module bay.</p></div></div>
-<div class="card"><img src="carrier-crop.jpg" alt="" loading="lazy"><div><h3>Cell carriers</h3><b>40&nbsp;g</b><span class="k">buckling</span><p>CNC FR4 carriers hold every cell and form the structure.</p></div></div>
-<div class="card"><img src="pressure-contour.jpg" alt="" loading="lazy"><div><h3><a href="#cooling">Cooling baffle</a></h3><b>Žukauskas</b><span class="k">tube-bank sizing</span><p>3D-printed wavy baffle forces air between the cells.</p></div></div>
-<div class="card"><img src="dcir-surface.png" alt="" style="object-fit:contain" loading="lazy"><div><h3><a href="#cooling">Pack simulator</a></h3><b>ECM</b><span class="k">electro-thermal</span><p>My <a href="../rs50-pack-sim/">pack simulator</a> checks the cooling.</p></div></div>
+<div class="card"><div class="duo"><img src="busbar-current.png" alt="Busbar current density"><img src="busbar-temp.png" alt="Busbar temperature rise"></div><div><h3><a href="#busbars">Busbars</a></h3><p>Fusible links, with current and heat simulated.</p></div></div>
+<div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3><a href="#pem">Recessed PEM studs</a></h3><p>Torque-out tested on coupons of our own aluminum.</p></div></div>
+<div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3><a href="#case">Case attachment</a></h3><p>Nonconductive pin, sized for 20&nbsp;g.</p></div></div>
+<div class="card"><img src="carrier-crop.jpg" alt="" loading="lazy"><div><h3>Cell carriers</h3><p>CNC FR4 that holds every cell.</p></div></div>
+<div class="card"><img src="pressure-contour.jpg" alt="" loading="lazy"><div><h3><a href="#cooling">Cooling baffle</a></h3><p>Wavy air path, sized like a tube bank.</p></div></div>
+<div class="card"><img src="dcir-surface.png" alt="" style="object-fit:contain" loading="lazy"><div><h3><a href="#cooling">Pack simulator</a></h3><p>My own electro-thermal model checks the cooling.</p></div></div>
 </div>
 
 <section id="busbars">
