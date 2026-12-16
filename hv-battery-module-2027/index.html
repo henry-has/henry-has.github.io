@@ -19,7 +19,8 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .hero{margin:0 0 20px}
 .specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #e5e5e5;margin:0}
 .specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
-.desc{margin:16px 0 40px;font-size:15px;color:#444;max-width:720px}
+.desc{margin:20px 0 40px;font-size:17px;line-height:1.7;color:#111}
+.facts{font-weight:500}.facts i{font-style:normal;color:#999;margin:0 10px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
 .card>img,.card>video,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
@@ -57,7 +58,7 @@ figcaption,.stats div{color:#aaa}
 .lede{color:#d6d6d2}
 .specs{border-color:#555 #262626}
 .specs dt,.card .k{color:#999}
-.desc{color:#bbb}
+.desc{color:#e6e6e3}
 .card,.card>img,.card>video,.duo{border-color:#262626}
 .card p{color:#aaa}
 }
@@ -71,10 +72,10 @@ figcaption,.stats div{color:#aaa}
 <p class="m">In design · fabrication for the 2027 car</p>
 
 <img class="hero" src="module-render.jpg" width="1600" height="1127" alt="Render of the 2027 battery module: FR4 cell carriers, wavy laser-cut nickel busbars joining the cells, BMS board on top, and two lifting straps">
-<p class="desc">One of six modules in the 2027 accumulator. 66 Reliance RS50 cells in 22s3p, 92.4&nbsp;V max, about 1.2&nbsp;kWh and 6&nbsp;kg.</p>
+<p class="desc">One of six modules in the 2027 accumulator.<br><span class="facts">66 Reliance RS50 cells<i>·</i>22s3p<i>·</i>92.4&nbsp;V max<i>·</i>~1.2&nbsp;kWh<i>·</i>~6&nbsp;kg</span></p>
 <div class="cards">
 <div class="card"><div class="duo"><img src="busbar-current.png" alt="Busbar current density"><img src="busbar-temp.png" alt="Busbar temperature rise"></div><div><h3>Busbars</h3><p><a href="../nickel-fuse-testing/">Fusible links</a>, with current and heat simulated.</p></div></div>
-<div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3>Recessed PEM studs</h3><p>Torque-out tested on coupons of our own aluminum.</p></div></div>
+<div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3>Recessed PEM studs</h3><p>Torque-out testing on soft 1100 aluminum coupons.</p></div></div>
 <div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3>Case attachment</h3><p>Positive-locking, nonconductive pin, sized for 20&nbsp;g.</p></div></div>
 <div class="card"><img src="carrier-crop.jpg" alt="" loading="lazy"><div><h3>Cell carriers</h3><p>CNC FR4 that holds every cell.</p></div></div>
 <div class="card"><img src="baffle-crop.jpg" alt="" loading="lazy"><div><h3>Cooling baffle</h3><p>Wavy air path, sized like a tube bank.</p></div></div>
