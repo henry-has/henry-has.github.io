@@ -45,10 +45,15 @@ progress{width:100%;height:8px;accent-color:var(--accent)}
 [hidden]{display:none!important}
 .sw{width:30px;height:24px;padding:0;border:1px solid #555;border-radius:4px;cursor:pointer}
 .sw:focus-visible,.pop button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.pop{position:fixed;z-index:20;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:8px;padding:10px;display:grid;grid-template-columns:repeat(6,26px);gap:7px;box-shadow:0 10px 30px #000b}
-.pop>button{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #ffffff30}
-.pop>button.on{outline:2px solid #fff;outline-offset:2px}
-.pop .more{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:2px}
+.pop{position:fixed;z-index:20;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:10px;padding:10px;box-shadow:0 10px 30px #000b;width:290px}
+.pop svg{display:block;width:100%;height:auto;touch-action:none}
+.pop polygon{cursor:pointer;stroke:#1d1d1d;stroke-width:1.2}
+.pop polygon:hover{stroke:#fff;stroke-width:2}
+.pop polygon.on{stroke:#fff;stroke-width:3}
+.pop .vrow{display:flex;gap:8px;align-items:center;margin:6px 0 2px;color:var(--ink2);font-size:12px}
+.pop .vrow input{flex:1}
+.pop .more{display:flex;gap:6px;align-items:center;margin-top:8px}
+.pop .prev{width:30px;height:24px;border-radius:4px;border:1px solid #555;flex:none}
 .pop .more input[type=text]{flex:1;width:0;font:12px ui-monospace,Menlo,Consolas,monospace;padding:3px 5px}
 .pop .more input[type=color]{width:30px;height:24px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
 .note{color:var(--ink3);font-size:12px}
@@ -374,28 +379,46 @@ const normHex = s => { s = s.trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{3}$/i.t
 
 // ---------- background ----------
 // ---------- color picker: preset swatches + hex ----------
-const PRESETS = ['#ffffff','#bfe6ff','#7ee8fa','#4cc9f0','#4895ef','#4361ee',
-                 '#c3a6ff','#b5179e','#ff8fa3','#ff4d6d','#e63946','#f77f00',
-                 '#ffb38a','#ffd166','#fff3b0','#9bf6a5','#2ec4b6','#06d6a0',
-                 '#f4f1de','#bbbbbb','#666666','#222222','#0b1d33','#000000'];
+// honeycomb picker: hue by angle, saturation by ring (white centre), brightness slider, grey strip
+const N = 6, HS = 11, SQ3 = Math.sqrt(3);
+const hsv2hex = (h, sa, v) => { const f = n => { const k = (n + h / 60) % 6; return v - v * sa * Math.max(0, Math.min(k, 4 - k, 1)); }; return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+const hex2hsv = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
+  let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return { v: mx }; };
+const hexPts = (cx, cy, s) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 180 * (60 * i - 30); return (cx + s * Math.cos(a)).toFixed(1) + ',' + (cy + s * Math.sin(a)).toFixed(1); }).join(' ');
 const pop = document.createElement('div'); pop.className = 'pop'; pop.hidden = true; document.body.appendChild(pop);
 let popAnchor = null;
 function openPop(anchor, cur, set) {
   if (!pop.hidden && popAnchor === anchor) { pop.hidden = true; return; }
   popAnchor = anchor; pop.innerHTML = '';
-  for (const c of PRESETS) {
-    const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.title = c; b.setAttribute('aria-label', c);
-    if (c === cur) b.className = 'on';
-    b.onclick = () => { set(c); pop.hidden = true; anchor.focus(); };
-    pop.appendChild(b);
+  const W = SQ3 * HS * (2 * N + 1), H1 = 1.5 * HS * 2 * N + 2 * HS, greys = 11, GH = 2 * HS + 10;
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `-4 -4 ${W + 8} ${H1 + GH + 8}`);
+  const cells = [];
+  const add = (x, y, fn) => { const p = document.createElementNS(NS, 'polygon'); p.setAttribute('points', hexPts(x, y, HS)); svg.appendChild(p); cells.push({ p, fn }); return p; };
+  for (let r = -N; r <= N; r++) for (let q = -N; q <= N; q++) {
+    if (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) > N) continue;
+    const x = SQ3 * HS * (q + r / 2), y = 1.5 * HS * r, d = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) / N;
+    const h = (Math.atan2(y, x) * 180 / Math.PI + 450) % 360;
+    add(W / 2 + x, H1 / 2 + y, v => hsv2hex(h, d, v));
   }
+  const gw = W / greys;
+  for (let i = 0; i < greys; i++) { const g = 1 - i / (greys - 1); add(gw * (i + .5), H1 + 10 + HS, () => hsv2hex(0, 0, g)); }
+  const vrow = document.createElement('label'); vrow.className = 'vrow';
+  vrow.innerHTML = '<span>Brightness</span><input type="range" min="0.1" max="1" step="0.01">';
+  const vs = vrow.querySelector('input'); vs.value = Math.max(.1, hex2hsv(cur).v) || 1;
   const more = document.createElement('div'); more.className = 'more';
+  const prev = document.createElement('span'); prev.className = 'prev';
   const hex = document.createElement('input'); hex.type = 'text'; hex.maxLength = 7; hex.value = cur; hex.spellcheck = false;
   const nat = document.createElement('input'); nat.type = 'color'; nat.value = cur; nat.title = 'Custom color';
-  hex.oninput = () => { const v = normHex(hex.value); if (v) { nat.value = v; set(v, true); } };
+  const paint = () => { for (const c of cells) { c.col = c.fn(+vs.value); c.p.setAttribute('fill', c.col); c.p.classList.toggle('on', c.col === cur); } prev.style.background = cur; };
+  const pick = (c, close) => { cur = c; hex.value = nat.value = c; set(c); paint(); if (close) { pop.hidden = true; anchor.focus(); } };
+  cells.forEach(c => { c.p.onclick = () => pick(c.col, true); c.p.onpointerenter = () => { prev.style.background = c.col; hex.value = c.col; }; c.p.onpointerleave = () => { prev.style.background = cur; hex.value = cur; }; });
+  vs.oninput = paint;
+  hex.oninput = () => { const v = normHex(hex.value); if (v) { cur = v; nat.value = v; set(v); paint(); } };
   hex.onkeydown = e => { if (e.key === 'Enter') { pop.hidden = true; anchor.focus(); } };
-  nat.oninput = () => { hex.value = nat.value; set(nat.value); };
-  more.append(hex, nat); pop.appendChild(more);
+  nat.oninput = () => pick(nat.value);
+  more.append(prev, hex, nat);
+  pop.append(svg, vrow, more); paint();
   pop.hidden = false;
   const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
   pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left)) + 'px';
