@@ -26,8 +26,8 @@ td{border-bottom:1px solid #e5e5e5;vertical-align:middle}
 td:last-child{color:#555}
 .m{color:#555}
 .t{width:112px}
-.t img{width:96px;height:72px;object-fit:cover;background:#eee}
-.roll{position:relative;display:block;width:96px;height:72px}.roll img{position:absolute;inset:0;opacity:0;animation:roll 9s infinite}.roll img:nth-child(2){animation-delay:3s}.roll img:nth-child(3){animation-delay:6s}@keyframes roll{0%,30%{opacity:1}36%,94%{opacity:0}100%{opacity:1}}@media(prefers-reduced-motion:reduce){.roll img{animation:none}.roll img:first-child{opacity:1}}
+.t img,.t video{display:block;width:96px;height:72px;object-fit:cover;background:#eee}
+.roll{position:relative;display:block;width:96px;height:72px}.roll img{position:absolute;inset:0;opacity:0;animation:roll 15s infinite}.roll img:nth-child(2){animation-delay:5s}.roll img:nth-child(3){animation-delay:10s}@keyframes roll{0%,30%{opacity:1}36%,94%{opacity:0}100%{opacity:1}}@media(prefers-reduced-motion:reduce){.roll img{animation:none}.roll img:first-child{opacity:1}}
 tbody tr{position:relative}
 tbody td:nth-child(2) a::after{content:"";position:absolute;inset:0}
 tbody tr:hover{background:#f6f6f4}
@@ -61,7 +61,7 @@ tbody tr:focus-within{outline-color:#fff}
 <thead><tr><th></th><th>Project</th><th>Notes</th></tr></thead>
 <tbody>
 <tr><td class="t"><a href="../hv-battery-module-2027/" tabindex="-1"><img src="../home/thumbs/hv.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../hv-battery-module-2027/">2027 High-Voltage Battery Module</a></td><td>Owned design of CNC FR4 cell carriers and laser-cut nickel busbars, sized for 40&nbsp;g buckling, thermal, and electrical-safety limits.</td></tr>
-<tr><td class="t"><a href="../rs50-pack-sim/" tabindex="-1"><img src="../home/thumbs/rs50.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../rs50-pack-sim/">FSAE Battery Pack Simulator</a></td><td>Built a 3D electro-thermal pack simulator: a cell ECM (OCV + DCIR) drives heat generation over real drive cycles.</td></tr>
+<tr><td class="t"><a href="../rs50-pack-sim/" tabindex="-1"><video src="../home/thumbs/sim.mp4" width="480" height="360" autoplay muted loop playsinline aria-label="Pack simulator: cells heating over an endurance run with side cooling"></video></a></td><td><a href="../rs50-pack-sim/">FSAE Battery Pack Simulator</a></td><td>Built a 3D electro-thermal pack simulator: a cell ECM (OCV + DCIR) drives heat generation over real drive cycles.</td></tr>
 <tr><td class="t"><a href="../lv-battery-2026/" tabindex="-1"><img src="../home/thumbs/lv.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../lv-battery-2026/">2026 Low-Voltage Battery</a></td><td>Owned design and fab: pack sizing, sealed enclosure, and a self-limiting flexure mount for fast swaps. 300+ miles on the car.</td></tr>
 <tr><td class="t"><a href="../misc/" tabindex="-1"><span class="roll"><img src="../home/thumbs/misc-fuse.jpg" alt="" width="480" height="360" loading="lazy"><img src="../home/thumbs/misc.jpg" alt="" width="480" height="360" loading="lazy"><img src="../home/thumbs/misc-plugs.jpg" alt="" width="480" height="360" loading="lazy"></span></a></td><td><a href="../misc/">Miscellaneous FSAE Projects</a></td><td>Nickel fuse testing, a nickel die stamp, and poka-yoke plugs.</td></tr>
 <tr><td class="t"><a href="../spotweld/" tabindex="-1"><img src="../home/thumbs/spotweld.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../spotweld/">Spotweld</a></td><td>A challenging battery layout packaging game.</td></tr>
