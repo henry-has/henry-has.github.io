@@ -19,7 +19,8 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .hero{margin:0 0 20px}
 .specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #e5e5e5;margin:0}
 .specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
-.desc{margin:14px 0 40px;font-size:15px;color:#444;max-width:720px}
+.desc{margin:20px 0 40px;font-size:17px;line-height:1.7;color:#111}
+.facts{font-weight:500}.facts i{font-style:normal;color:#999;margin:0 10px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
 .card:last-child:nth-child(odd){grid-column:1/-1}
@@ -58,7 +59,7 @@ figcaption,.stats div{color:#aaa}
 .lede{color:#d6d6d2}
 .specs{border-color:#555 #262626}
 .specs dt,.card .k{color:#999}
-.desc{color:#bbb}
+.desc{color:#e6e6e3}
 .card,.card>img,.card>video,.duo{border-color:#262626}
 .card p{color:#aaa}
 }
@@ -72,8 +73,7 @@ figcaption,.stats div{color:#aaa}
 <p class="m">Built · 300+ miles on the 2026 car</p>
 
 <img class="hero" src="lv-hero.jpg" width="1600" height="1200" alt="Low-voltage battery enclosure, 3D printed, with a Longhorn logo on the end cap">
-<dl class="specs"><div><dt>Cells</dt><dd>21 × Molicel P45B</dd></div><div><dt>Layout</dt><dd>7s3p</dd></div><div><dt>System</dt><dd>24 V</dd></div><div><dt>Energy</dt><dd>340 Wh</dd></div><div><dt>Size</dt><dd>176 × 90 × 82 mm</dd></div></dl>
-<p class="desc">Powers all of the team's low-voltage electronics and 15 battery fans for a full endurance run, on a 24 V system.</p>
+<p class="desc">Powers all of the team's low-voltage electronics and 15 battery fans for a full endurance run.<br><span class="facts">21 Molicel P45B cells<i>·</i>7s3p<i>·</i>24&nbsp;V<i>·</i>340&nbsp;Wh<i>·</i>176&nbsp;×&nbsp;90&nbsp;×&nbsp;82&nbsp;mm</span></p>
 <div class="cards">
 <div class="card"><img src="lv-battery-cad.png" alt="" loading="lazy" style="object-fit:contain"><div><h3>Flexure mount</h3><p>Flexure lock holds it in; slides out for quick swaps.</p></div></div>
 <div class="card"><img src="spot-weld.jpg" alt="" loading="lazy"><div><h3>Spot welding</h3><p>Nickel welded across the 7s3p pack.</p></div></div>
