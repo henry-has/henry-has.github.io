@@ -3,24 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026 Low-Voltage Battery</title>
+<title>2026 Low-Voltage Battery · Henry Haskins</title>
+<meta name="description" content="2026 Longhorn Racing FSAE Electric low-voltage battery: 7s3p pack, sealed 3D-printed enclosure, and a self-limiting flexure mount for fast swaps.">
 <style>
-body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#111;background:#fff}
-@media (prefers-color-scheme: dark){body{color:#eee;background:#161616}a{color:#6aa5ef}}
-h1{font-size:20px}
-figure{margin:20px 0}
+*{box-sizing:border-box}
+body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1080px;margin:56px auto;padding:0 24px;color:#111;background:#fff}
+a{color:#111}
 img{display:block;max-width:100%;height:auto}
-figcaption{font-size:13px;color:#666;margin-top:4px}
-@media (prefers-color-scheme: dark){figcaption{color:#aaa}}
+.back,.m,h2{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
+.back{text-decoration:none}
+.back:hover{text-decoration:underline}
+h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
+.lede{font-size:18px;margin:0 0 6px;max-width:720px}
+.m{margin:0 0 32px}
+.hero{margin:0 0 20px}
+.specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #e5e5e5;margin:0}
+.specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
+.desc{margin:14px 0 40px;font-size:15px;color:#444;max-width:720px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
+.card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
+.card>img,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
+.duo{display:grid;grid-template-columns:1fr 1fr}.duo img{width:100%;aspect-ratio:8/10;object-fit:contain}
+.card>div:last-child{padding:16px 22px 18px}.card h3{font-size:17px;margin:0 0 2px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.card b{font-size:22px;font-weight:600;display:block;line-height:1.2}.card .k{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
+.card p{margin:0;font-size:15px;color:#555}
+section{scroll-margin-top:24px}
+h2{font-weight:400;margin:0 0 20px;padding-bottom:8px;border-bottom:1px solid #111}
+h3{font-size:18px;font-weight:600;margin:0 0 8px}
+section{margin:0 0 64px}
+section p{margin:0 0 12px;max-width:680px;color:#333}
+figure{margin:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.figs{display:grid;gap:16px;margin-top:20px}
+.figs.c2{grid-template-columns:1fr 1fr;max-width:560px}
+.figs.sim figure img{border:0}
+.figs.c3{grid-template-columns:3fr 2fr}
+figure img{width:100%;border:1px solid #e5e5e5}
+.hero img{border:0}
+figcaption{font-size:14px;color:#555;margin-top:8px}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:16px 0 4px}
+.stats div{font-size:14px;color:#555}
+.stats b{display:block;font-size:26px;font-weight:600;color:#111;line-height:1.2}
+@media(max-width:820px){.cards{grid-template-columns:1fr}.specs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){body{margin:32px auto;padding:0 18px}h1{font-size:24px}.row,.figs.c3{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){
+body{color:#e6e6e3;background:#121212}
+a,h1,h3,.stats b{color:#fff}
+.back,.m,h2{color:#999}
+h2{border-bottom-color:#555}
+figure img{border-color:#262626}
+section p{color:#c8c8c4}
+figcaption,.stats div{color:#aaa}
+.lede{color:#d6d6d2}
+.specs{border-color:#555 #262626}
+.specs dt,.card .k{color:#999}
+.desc{color:#bbb}
+.card,.card>img,.duo{border-color:#262626}
+.card p{color:#aaa}
+}
 </style>
 </head>
 <body>
-<p><a href="../">&larr; Projects</a></p>
+<a class="back" href="../">&larr; Henry Haskins</a>
+
 <h1>2026 Low-Voltage Battery</h1>
-<figure><img src="lv-battery.jpg" width="2000" height="1500" alt="Low-voltage battery enclosure with XT90 connector" loading="lazy"></figure>
-<figure><img src="lv-battery-cad.png" width="893" height="626" alt="Low-voltage battery CAD" loading="lazy"></figure>
-<p>Designed and built the enclosure, O-ring seal, removable XT90 connector interface, and self-limiting flexure mount for quick removal.</p>
-<p>Battery and mount driven 300+ miles of vehicle operation.</p>
+<p class="lede">Owned design and fab of the low-voltage battery for Longhorn Racing's 2026 Formula SAE Electric car: pack sizing, sealed enclosure, and a self-limiting flexure mount for fast swaps.</p>
+<p class="m">Built · 300+ miles on the 2026 car</p>
+
+<img class="hero" src="lv-hero.jpg" width="1600" height="1200" alt="Low-voltage battery enclosure, 3D printed, with a Longhorn logo on the end cap">
+<dl class="specs"><div><dt>Cells</dt><dd>21 × P45B 21700</dd></div><div><dt>Layout</dt><dd>7s3p</dd></div><div><dt>Voltage</dt><dd>29.4 V max</dd></div><div><dt>Energy</dt><dd>~340 Wh</dd></div><div><dt>Size</dt><dd>176 × 90 × 82 mm</dd></div></dl>
+<p class="desc">Powers the car's low-voltage systems. Sized to last a full endurance run.</p>
+<div class="cards">
+<div class="card"><img src="lv-battery-cad.png" alt="" loading="lazy" style="object-fit:contain"><div><h3>Flexure mount</h3><p>Self-limiting flexure for fast swaps.</p></div></div>
+<div class="card"><img src="spot-weld.jpg" alt="" loading="lazy"><div><h3>Spot welding</h3><p>Nickel welded across the 7s3p pack.</p></div></div>
+<div class="card"><img src="bms-assembly.jpg" alt="" loading="lazy"><div><h3>BMS and wiring</h3><p>Sense leads and BMS before closing up.</p></div></div>
+<div class="card"><img src="car.jpg" alt="" loading="lazy"><div><h3>On the car</h3><p>300+ miles of driving.</p></div></div>
+</div>
+
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
