@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car banner below bio · Henry Haskins</title>
+<meta name="description" content="Henry Haskins, mechanical engineering student at UT Austin working on the battery for Longhorn Racing Formula SAE Electric.">
+<style>
+*{box-sizing:border-box}
+img{display:block;max-width:100%;height:auto}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:960px;margin:72px auto;padding:0 24px;color:#111;background:#fff}
+header{display:flex;gap:32px;align-items:flex-start;margin-bottom:56px}
+.ph{width:200px;flex:none}
+h1{font-size:22px;margin:0 0 10px;font-weight:600}
+header p{margin:0 0 10px;max-width:560px}
+.c{color:#555}
+a{color:#111}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font:12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:400;padding:0 16px 8px 0}
+td{padding:14px 16px 14px 0;vertical-align:top}
+td a{text-decoration:none;font-weight:500}
+td a:hover{text-decoration:underline;text-underline-offset:3px}
+.m,.c{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+th{color:#777;border-bottom:1px solid #111}
+td{border-bottom:1px solid #e5e5e5;vertical-align:middle}
+td:last-child{color:#555}
+.m{color:#555}
+.t{width:112px}
+.t img{width:96px;height:72px;object-fit:cover;background:#eee}
+.roll{position:relative;display:block;width:96px;height:72px}.roll img{position:absolute;inset:0;opacity:0;animation:roll 9s infinite}.roll img:nth-child(2){animation-delay:3s}.roll img:nth-child(3){animation-delay:6s}@keyframes roll{0%,30%{opacity:1}36%,94%{opacity:0}100%{opacity:1}}@media(prefers-reduced-motion:reduce){.roll img{animation:none}.roll img:first-child{opacity:1}}
+tbody tr{position:relative}
+tbody td:nth-child(2) a::after{content:"";position:absolute;inset:0}
+tbody tr:hover{background:#f6f6f4}
+tbody tr:hover td:nth-child(2) a{text-decoration:underline;text-underline-offset:3px}
+tbody tr:focus-within{outline:2px solid #111;outline-offset:-2px}
+@media(max-width:640px){header{flex-direction:column}.ph{width:160px}td:last-child,th:last-child{display:none}}
+@media(prefers-color-scheme:dark){
+body{color:#e6e6e3;background:#121212}
+h1,a{color:#fff}
+header p{color:#c8c8c4}
+.c,.c a,td:last-child,.m{color:#999}
+th{color:#777;border-bottom-color:#555}
+td{border-bottom-color:#262626}
+.t img{background:#222}
+tbody tr:hover{background:#1a1a1a}
+tbody tr:focus-within{outline-color:#fff}
+}
+.car{width:100%;margin:0 0 56px}
+</style>
+</head>
+<body>
+<header>
+<img class="ph" src="../home/henry.jpg" alt="Henry Haskins with the Longhorn Racing car" width="900" height="1088">
+<div>
+<h1>Henry Haskins</h1>
+<p>Mechanical engineering student at UT Austin, graduating December 2028. I work on the battery for Longhorn Racing's Formula SAE Electric team.</p>
+<p class="c"><a href="mailto:henrylockehaskins@gmail.com">henrylockehaskins@gmail.com</a> · <a href="tel:+12108072335">(210) 807-2335</a></p>
+</div>
+</header>
+<img class="car" src="../home/car-wide.jpg" alt="Longhorn Racing car on track at night" width="1800" height="630">
+<table>
+<thead><tr><th></th><th>Project</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td class="t"><a href="../hv-battery-module-2027/" tabindex="-1"><img src="../home/thumbs/hv.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../hv-battery-module-2027/">2027 High-Voltage Battery Module</a></td><td>Owned design of CNC FR4 cell carriers and laser-cut nickel busbars, sized for 40&nbsp;g buckling, thermal, and electrical-safety limits.</td></tr>
+<tr><td class="t"><a href="../rs50-pack-sim/" tabindex="-1"><img src="../home/thumbs/rs50.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../rs50-pack-sim/">FSAE Battery Pack Simulator</a></td><td>Built a 3D electro-thermal pack simulator: a cell ECM (OCV + DCIR) drives heat generation over real drive cycles.</td></tr>
+<tr><td class="t"><a href="../lv-battery-2026/" tabindex="-1"><img src="../home/thumbs/lv.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../lv-battery-2026/">2026 Low-Voltage Battery</a></td><td>Owned design and fab: pack sizing, sealed enclosure, and a self-limiting flexure mount for fast swaps. 300+ miles on the car.</td></tr>
+<tr><td class="t"><a href="../misc/" tabindex="-1"><span class="roll"><img src="../home/thumbs/misc-fuse.jpg" alt="" width="480" height="360" loading="lazy"><img src="../home/thumbs/misc.jpg" alt="" width="480" height="360" loading="lazy"><img src="../home/thumbs/misc-plugs.jpg" alt="" width="480" height="360" loading="lazy"></span></a></td><td><a href="../misc/">Miscellaneous FSAE Projects</a></td><td>Nickel fuse testing, a nickel die stamp, and poka-yoke plugs.</td></tr>
+<tr><td class="t"><a href="../spotweld/" tabindex="-1"><img src="../home/thumbs/spotweld.jpg" alt="" width="480" height="360" loading="lazy"></a></td><td><a href="../spotweld/">Spotweld</a></td><td>A challenging battery layout packaging game.</td></tr>
+<tr><td class="t"><a href="../photography/" tabindex="-1"><img id="rp" alt="" width="240" height="180"><script>{const L="01 03 04 05 06 07 08 10 11 12 13 14 16 17 18 22 23 24 25 26 27 28 29 30 34 35 37".split(" ");document.getElementById("rp").src="../home/thumbs/photos/"+L[Math.floor(Math.random()*L.length)]+".jpg"}</script><noscript><img src="../home/thumbs/photo.jpg" alt="" width="480" height="360"></noscript></a></td><td><a href="../photography/">Photography</a></td><td>Personal portfolio.</td></tr>
+</tbody>
+</table>
+
+</body>
+</html>
