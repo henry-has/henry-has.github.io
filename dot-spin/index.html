@@ -42,6 +42,15 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .swatch{display:flex;gap:6px;align-items:center}
 .seg button.on{border-color:var(--accent);color:var(--accent)}
 progress{width:100%;height:8px;accent-color:var(--accent)}
+[hidden]{display:none!important}
+.sw{width:30px;height:24px;padding:0;border:1px solid #555;border-radius:4px;cursor:pointer}
+.sw:focus-visible,.pop button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pop{position:fixed;z-index:20;background:#1d1d1d;border:1px solid #3a3a3a;border-radius:8px;padding:10px;display:grid;grid-template-columns:repeat(6,26px);gap:7px;box-shadow:0 10px 30px #000b}
+.pop>button{width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #ffffff30}
+.pop>button.on{outline:2px solid #fff;outline-offset:2px}
+.pop .more{grid-column:1/-1;display:flex;gap:6px;align-items:center;margin-top:2px}
+.pop .more input[type=text]{flex:1;width:0;font:12px ui-monospace,Menlo,Consolas,monospace;padding:3px 5px}
+.pop .more input[type=color]{width:30px;height:24px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
 .note{color:var(--ink3);font-size:12px}
 a{color:var(--accent)}
 @media(max-width:800px){.app{grid-template-columns:1fr;height:auto}.stage{height:70vh}aside{border-left:0;border-top:1px solid var(--line)}}
@@ -88,7 +97,7 @@ a{color:var(--accent)}
     <div class="ctl"><label for="tilt">Tilt °</label><input type="range" id="tilt" min="-45" max="45" step="0.5" value="8"><output></output></div>
     <div class="ctl"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0.3" max="2" step="0.01" value="1"><output></output></div>
     <div class="row"><button id="dir">Direction: ⟳</button><button id="pause">Pause</button></div>
-    <div class="swatch" style="margin-top:8px"><span class="note" style="width:92px">Background</span><input type="color" id="bg" value="#000000"><input type="text" id="bgHex" value="#000000" maxlength="7"></div>
+    <div class="swatch" id="bgRow" style="margin-top:8px"><span class="note" style="width:92px">Background</span></div>
 
     <h2>Export MP4</h2>
     <div class="ctl"><label for="res">Size</label>
@@ -354,21 +363,63 @@ function renderBodyList() {
   const el = $('bodies'); el.innerHTML = '';
   bodies.forEach(b => {
     const row = document.createElement('div'); row.className = 'body';
-    row.innerHTML = `<input type="checkbox" ${b.visible ? 'checked' : ''} title="Show"><input type="color" value="${b.color}"><input type="text" value="${b.color}" maxlength="7"><span title=""></span>`;
-    const [vis, pick, hex, name] = row.children;
-    name.textContent = b.name; name.title = b.name;
+    const vis = document.createElement('input'); vis.type = 'checkbox'; vis.checked = b.visible; vis.title = 'Show';
+    const name = document.createElement('span'); name.textContent = b.name; name.title = b.name;
     vis.onchange = () => { b.visible = vis.checked; applyUniforms(); };
-    pick.oninput = () => { b.color = hex.value = pick.value; applyUniforms(); };
-    hex.oninput = () => { const v = normHex(hex.value); if (v) { b.color = pick.value = v; applyUniforms(); } };
+    row.append(vis, ...colorField(b.color, v => { b.color = v; applyUniforms(); }), name);
     el.appendChild(row);
   });
 }
 const normHex = s => { s = s.trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{3}$/i.test(s)) s = '#' + [...s.slice(1)].map(c => c + c).join(''); return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : null; };
 
 // ---------- background ----------
-function setBg(v) { scene.background = new THREE.Color(v); $('bg').value = v; }
-$('bg').oninput = () => { $('bgHex').value = $('bg').value; setBg($('bg').value); };
-$('bgHex').oninput = () => { const v = normHex($('bgHex').value); if (v) setBg(v); };
+// ---------- color picker: preset swatches + hex ----------
+const PRESETS = ['#ffffff','#bfe6ff','#7ee8fa','#4cc9f0','#4895ef','#4361ee',
+                 '#c3a6ff','#b5179e','#ff8fa3','#ff4d6d','#e63946','#f77f00',
+                 '#ffb38a','#ffd166','#fff3b0','#9bf6a5','#2ec4b6','#06d6a0',
+                 '#f4f1de','#bbbbbb','#666666','#222222','#0b1d33','#000000'];
+const pop = document.createElement('div'); pop.className = 'pop'; pop.hidden = true; document.body.appendChild(pop);
+let popAnchor = null;
+function openPop(anchor, cur, set) {
+  if (!pop.hidden && popAnchor === anchor) { pop.hidden = true; return; }
+  popAnchor = anchor; pop.innerHTML = '';
+  for (const c of PRESETS) {
+    const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.title = c; b.setAttribute('aria-label', c);
+    if (c === cur) b.className = 'on';
+    b.onclick = () => { set(c); pop.hidden = true; anchor.focus(); };
+    pop.appendChild(b);
+  }
+  const more = document.createElement('div'); more.className = 'more';
+  const hex = document.createElement('input'); hex.type = 'text'; hex.maxLength = 7; hex.value = cur; hex.spellcheck = false;
+  const nat = document.createElement('input'); nat.type = 'color'; nat.value = cur; nat.title = 'Custom color';
+  hex.oninput = () => { const v = normHex(hex.value); if (v) { nat.value = v; set(v, true); } };
+  hex.onkeydown = e => { if (e.key === 'Enter') { pop.hidden = true; anchor.focus(); } };
+  nat.oninput = () => { hex.value = nat.value; set(nat.value); };
+  more.append(hex, nat); pop.appendChild(more);
+  pop.hidden = false;
+  const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + ph + 8 > innerHeight ? Math.max(8, r.top - ph - 6) : r.bottom + 6) + 'px';
+}
+document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !popAnchor.contains(e.target)) pop.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; popAnchor.focus(); } });
+document.querySelector('aside').addEventListener('scroll', () => pop.hidden = true);
+
+// returns [swatch button, hex input]; onChange(v) fires with a normalized #rrggbb
+function colorField(value, onChange) {
+  const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'sw'; sw.title = 'Pick a color';
+  const hex = document.createElement('input'); hex.type = 'text'; hex.maxLength = 7; hex.spellcheck = false;
+  let cur = value;
+  const set = (v, fromPop) => { cur = v; sw.style.background = v; hex.value = v; onChange(v); };
+  sw.style.background = value; hex.value = value;
+  sw.onclick = () => openPop(sw, cur, set);
+  hex.oninput = () => { const v = normHex(hex.value); if (v) { cur = v; sw.style.background = v; onChange(v); } };
+  hex.onblur = () => { hex.value = cur; };
+  return [sw, hex];
+}
+
+function setBg(v) { scene.background = new THREE.Color(v); }
+$('bgRow').append(...colorField('#000000', setBg));
 setBg('#000000');
 
 // ---------- orientation ----------
