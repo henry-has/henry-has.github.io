@@ -181,11 +181,6 @@ h1{font-size:20px;font-weight:600}
 .lvbar .lvI{font-size:11px;font-weight:400;color:var(--ink-3);margin-right:8px;letter-spacing:.04em}
 .lvbar .lock{font-size:11px;color:var(--ink-3);margin-left:auto;white-space:nowrap}
 .clrnext{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.iso{width:100%;height:340px;display:block;touch-action:none;cursor:grab;background:var(--stage);border:1px solid var(--line)}
-.isoctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ink-3)}
-.isoctl input{width:120px;vertical-align:middle}
-.isoctl label{display:flex;align-items:center;gap:6px}
-.isoleg{font-size:12px;color:var(--ink-2);margin:8px 0 0;line-height:1.45}
 .tabs{display:flex;flex-wrap:wrap;gap:0 22px;overflow-x:auto;border-bottom:1px solid var(--line);margin-top:-4px;scrollbar-width:none}
 .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ink-3);font-size:14px;padding:8px 0 9px;white-space:nowrap;margin-bottom:-1px}
 .tabs button:hover{color:var(--ink)}
@@ -281,7 +276,7 @@ button.txt.on{color:var(--crit);background:transparent}
 
   <div class="tools2">
     <div class="edit"><button class="txt pri" id="submitBtn" type="button" hidden>Submit score</button><button class="txt" id="undoBtn" type="button">Undo</button><button class="txt" id="clearBtn" type="button">Clear</button></div>
-    <div class="after"><button class="txt" id="isoBtn" type="button" hidden>3D view</button><button class="txt" id="bestBtn" type="button" hidden>Show my best</button><button class="txt" id="botBtn" type="button">Show par</button><button class="txt pri" id="nextBtn" type="button" hidden>Next level →</button></div>
+    <div class="after"><button class="txt" id="bestBtn" type="button" hidden>Show my best</button><button class="txt" id="botBtn" type="button">Show par</button><button class="txt pri" id="nextBtn" type="button" hidden>Next level →</button></div>
   </div>
 
   <section class="loss" id="bd"></section>
@@ -688,7 +683,7 @@ function renderSide(){
   $('botBtn').textContent=showBot&&viewWhat==='par'?'Hide par':'Show par';
   $('botBtn').hidden=b2==null&&!showBot;
   $('submitBtn').hidden=!(done&&!showBot);
-  $('bestBtn').hidden=!bestLay();$('isoBtn').hidden=!L.learn;
+  $('bestBtn').hidden=!bestLay();
   lbCheck(r,pr,done);
   $('submitBtn').hidden=!(done&&!showBot);$('bestBtn').textContent=showBot&&viewWhat==='best'?'Hide my best':'Show my best';
 }
@@ -870,51 +865,6 @@ function openClear(){
   $('lbm').classList.add('show');setTimeout(()=>$('clrNext').focus(),0);
 }
 $('lbBtn').onclick=()=>openLB(false);
-/* ---------- 3D (isometric) view for Learn levels ---------- */
-function openIso(){
-  const view=VIEW().slice(),r=evaluate(L,view),sheet=$('lbSheet'),H=1.7,R=0.44;
-  let yaw=-0.5,tilt=0.62,flip=false,drag=null;
-  sheet.innerHTML=`<h2>3D view · ${esc(L.name)} ${L.S}S${L.P}P</h2><svg class="iso" id="isoS" aria-label="3D view of the pack"></svg>
-  <div class="isoctl"><span>Drag to turn</span><label>Tilt <input type="range" id="isoT" min="15" max="80" value="${Math.round(tilt*180/Math.PI)}"></label><button class="txt" type="button" id="isoF">Flip over</button></div>
-  <p class="isoleg">Each series group is a colour. Cells in neighbouring groups stand opposite ways up, so a group's <b>+</b> end and the next group's <b>−</b> end sit on the same face, where the nickel strips join them. Strips alternate between top and bottom down the chain.</p>
-  <div style="margin-top:12px"><button class="btn primary" type="button" id="lbClose">Close</button></div>`;
-  const svg=$('isoS'),DK=document.documentElement.getAttribute('data-theme')==='dark'||(document.documentElement.getAttribute('data-theme')!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches),NI=DK?'#8a919c':'#9298a2',NIE=DK?'#59606b':'#6f757e';
-  const cx=L.w/2,cy=L.h/2;
-  // polarity: group g joins plate g (its − end) and plate g+1 (its + end); plate p sits on face p%2 (1 = top)
-  const plusUp=g=>((g+1)%2)===1;
-  function draw(){
-    const ct=Math.cos(tilt),st=Math.sin(tilt),cyw=Math.cos(yaw),syw=Math.sin(yaw);
-    const P=(x,y,z)=>{let X=x-cx,Y=y-cy;if(flip){Y=-Y;z=H-z;}const xr=X*cyw-Y*syw,yr=X*syw+Y*cyw;return [xr,yr*st-z*ct,yr];};
-    const pts=L.cells.map(c=>({b:P(c.x,c.y,0),t:P(c.x,c.y,H)}));
-    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{for(const q of [p.b,p.t]){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}});
-    const pad=1;svg.setAttribute('viewBox',`${x0-pad} ${y0-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}`);
-    const visTop=flip?0:1,ry=R*st,out=[],marks=[];
-    const strip=(l,z,col,w,op)=>{const A=L.cells[l.i],B=L.cells[l.j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,nx=-dy/d*w/2,ny=dx/d*w/2,q=[P(A.x+nx,A.y+ny,z),P(B.x+nx,B.y+ny,z),P(B.x-nx,B.y-ny,z),P(A.x-nx,A.y-ny,z)];return `<polygon points="${q.map(v=>v[0].toFixed(3)+','+v[1].toFixed(3)).join(' ')}" fill="${col}" opacity="${op}" stroke="${col}" stroke-width="0.02"/>`;};
-    // far face strips first (seen through translucent cells)
-    r.links.filter(l=>l.face!==visTop).forEach(l=>out.push(strip(l,l.face?H:0,NIE,0.34,0.5)));
-    const order=L.cells.map((c,i)=>i).sort((a,b)=>pts[a].b[2]-pts[b].b[2]);
-    for(const i of order){const g=view[i],p=pts[i],col=g>=0?PAL[g%PAL.length]:'var(--cell)',[bx,by]=p.b,[tx,ty]=p.t;
-      const lo=Math.max(by,ty),hi=Math.min(by,ty);
-      out.push(`<path d="M${bx-R} ${hi} L${bx-R} ${lo} A${R} ${ry} 0 0 0 ${bx+R} ${lo} L${bx+R} ${hi} Z" fill="${col}" fill-opacity="${g>=0?0.55:0.35}" stroke="${col}" stroke-width="0.03"/>`);
-      out.push(`<ellipse cx="${tx}" cy="${hi}" rx="${R}" ry="${ry}" fill="${g>=0?col:'var(--cell)'}" fill-opacity="${g>=0?0.85:0.6}" stroke="var(--bg)" stroke-width="0.03"/>`);
-      if(g>=0)marks.push([i,g,tx,hi]);
-    }
-    r.links.filter(l=>l.face===visTop).forEach(l=>out.push(strip(l,l.face?H:0,NI,0.34,0.9)));
-    for(const [i,g,tx,hi] of marks){const up=plusUp(g)!==flip;out.push(up?`<ellipse cx="${tx}" cy="${hi}" rx="${R*0.38}" ry="${ry*0.38}" fill="var(--bg)" fill-opacity=".85"/><text x="${tx}" y="${hi+0.1}" font-size="0.3" text-anchor="middle" fill="${DK?'#eee':'#111'}" font-weight="700">+</text>`:`<text x="${tx}" y="${hi+0.1}" font-size="0.34" text-anchor="middle" fill="#fff" font-weight="700" style="paint-order:stroke" stroke="#0c0f14" stroke-width="0.05">−</text>`);}
-    // pack terminals
-    const term=(g,lab)=>{const is=L.cells.map((c,i)=>i).filter(i=>view[i]===g);if(!is.length)return;const m=is.map(i=>pts[i].t).reduce((a,b)=>[a[0]+b[0]/is.length,a[1]+b[1]/is.length],[0,0]);out.push(`<text x="${m[0]}" y="${m[1]-0.75}" font-size="0.38" text-anchor="middle" fill="var(--ink)" font-weight="700" style="paint-order:stroke" stroke="var(--stage)" stroke-width="0.12">${lab}</text>`);};
-    term(0,'PACK −');term(L.S-1,'PACK +');
-    svg.innerHTML=out.join('');
-  }
-  draw();
-  svg.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yaw,tilt};svg.setPointerCapture(e.pointerId);svg.style.cursor='grabbing';};
-  svg.onpointermove=e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*0.01;tilt=Math.max(0.26,Math.min(1.4,drag.tilt-(e.clientY-drag.y)*0.006));$('isoT').value=Math.round(tilt*180/Math.PI);draw();};
-  svg.onpointerup=svg.onpointercancel=()=>{drag=null;svg.style.cursor='';};
-  $('isoT').oninput=e=>{tilt=e.target.value*Math.PI/180;draw();};
-  $('isoF').onclick=()=>{flip=!flip;$('isoF').textContent=flip?'Flip back':'Flip over';draw();};
-  $('lbm').classList.add('show');
-}
-$('isoBtn').onclick=openIso;
 $('submitBtn').onclick=()=>openLB(false);
 function lbDetail(en,rank){
   const a=unLay(en.layout),sheet=$('lbSheet'),saved=res,savedB=showBot;
