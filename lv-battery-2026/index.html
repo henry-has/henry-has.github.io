@@ -22,6 +22,7 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .desc{margin:14px 0 40px;font-size:15px;color:#444;max-width:720px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
+.card:last-child:nth-child(odd){grid-column:1/-1}
 .card>img,.card>video,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo img{width:100%;aspect-ratio:8/10;object-fit:contain}
 .card>div:last-child{padding:16px 22px 18px}.card h3{font-size:17px;margin:0 0 2px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
@@ -71,12 +72,13 @@ figcaption,.stats div{color:#aaa}
 <p class="m">Built · 300+ miles on the 2026 car</p>
 
 <img class="hero" src="lv-hero.jpg" width="1600" height="1200" alt="Low-voltage battery enclosure, 3D printed, with a Longhorn logo on the end cap">
-<dl class="specs"><div><dt>Cells</dt><dd>21 × P45B 21700</dd></div><div><dt>Layout</dt><dd>7s3p</dd></div><div><dt>Voltage</dt><dd>29.4 V max</dd></div><div><dt>Energy</dt><dd>~340 Wh</dd></div><div><dt>Size</dt><dd>176 × 90 × 82 mm</dd></div></dl>
-<p class="desc">Powers the car's low-voltage systems. Sized to last a full endurance run.</p>
+<dl class="specs"><div><dt>Cells</dt><dd>21 × Molicel P45B</dd></div><div><dt>Layout</dt><dd>7s3p</dd></div><div><dt>System</dt><dd>24 V</dd></div><div><dt>Energy</dt><dd>340 Wh</dd></div><div><dt>Size</dt><dd>176 × 90 × 82 mm</dd></div></dl>
+<p class="desc">Powers all of the team's low-voltage electronics and 15 battery fans for a full endurance run, on a 24 V system.</p>
 <div class="cards">
-<div class="card"><img src="lv-battery-cad.png" alt="" loading="lazy" style="object-fit:contain"><div><h3>Flexure mount</h3><p>Self-limiting flexure for fast swaps.</p></div></div>
+<div class="card"><img src="lv-battery-cad.png" alt="" loading="lazy" style="object-fit:contain"><div><h3>Flexure mount</h3><p>Flexure lock holds it in; slides out for quick swaps.</p></div></div>
 <div class="card"><img src="spot-weld.jpg" alt="" loading="lazy"><div><h3>Spot welding</h3><p>Nickel welded across the 7s3p pack.</p></div></div>
-<div class="card"><img src="bms-assembly.jpg" alt="" loading="lazy"><div><h3>BMS and wiring</h3><p>Sense leads and BMS before closing up.</p></div></div>
+<div class="card"><img src="team-bms.jpg" alt="" loading="lazy"><div><h3>Team BMS integration</h3><p>Runs our team-built BMS: cell voltages, temps, and faults over Bluetooth.</p></div></div>
+<div class="card"><img src="bms-assembly.jpg" alt="" loading="lazy"><div><h3>Prototype</h3><p>Early pack on an off-the-shelf BMS.</p></div></div>
 <div class="card"><img src="car.jpg" alt="" loading="lazy"><div><h3>On the car</h3><p>300+ miles of driving.</p></div></div>
 </div>
 
