@@ -22,7 +22,7 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .desc{margin:14px 0 40px;font-size:15px;color:#444;max-width:720px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
-.card>img,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
+.card>img,.card>video,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo img{width:100%;aspect-ratio:8/10;object-fit:contain}
 .card>div:last-child{padding:16px 22px 18px}.card h3{font-size:17px;margin:0 0 2px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
 .card b{font-size:22px;font-weight:600;display:block;line-height:1.2}.card .k{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
@@ -58,7 +58,7 @@ figcaption,.stats div{color:#aaa}
 .specs{border-color:#555 #262626}
 .specs dt,.card .k{color:#999}
 .desc{color:#bbb}
-.card,.card>img,.duo{border-color:#262626}
+.card,.card>img,.card>video,.duo{border-color:#262626}
 .card p{color:#aaa}
 }
 </style>
@@ -71,9 +71,9 @@ figcaption,.stats div{color:#aaa}
 <p class="m">2025–2027</p>
 
 <div class="cards">
-<div class="card"><img src="fuse-blow.gif" alt="Nickel fusible link blowing under controlled current" loading="lazy"><div><h3><a href="../nickel-fuse-testing/">Nickel fuse testing</a></h3><p>Controlled-current tests on nickel fusible links.</p></div></div>
+<div class="card"><video src="fuse-blow.mp4" autoplay muted loop playsinline aria-label="Nickel fusible link blowing under controlled current"></video><div><h3><a href="../nickel-fuse-testing/">Nickel fuse testing</a></h3><p>Controlled-current tests on nickel fusible links.</p></div></div>
 <div class="card"><img src="die-stamp.jpg" alt="" loading="lazy"><div><h3>Nickel die stamp</h3><p>3D-printed die for stamping the nickel busbars.</p></div></div>
-<div class="card"><img src="poka-yoke.jpg" alt="" loading="lazy"><div><h3>Poka-yoke plugs</h3><p>Keyed plugs so the 2026 pack only goes together one way.</p></div></div>
+<div class="card"><img src="poka-yoke.jpg" alt="" loading="lazy"><div><h3>Poka-yoke plugs</h3><p>Keyed, positive-locking plugs so the 2026 pack only goes together one way.</p></div></div>
 </div>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
