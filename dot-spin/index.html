@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dot Spin</title>
+<meta name="description" content="Turn an STL or STEP into a rotating dot-cloud with an ambiguous spin direction, and export it as an MP4.">
+<style>
+:root{--bg:#111;--panel:#181818;--line:#2e2e2e;--ink:#eee;--ink2:#aaa;--ink3:#777;--accent:#8fd0ff}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:1fr 330px;height:100vh}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:16px;min-width:0;min-height:0}
+.frame{position:relative;max-width:100%;max-height:100%;box-shadow:0 0 0 1px var(--line)}
+canvas{display:block;width:100%;height:100%}
+.drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);border:2px dashed var(--accent);font-size:16px;z-index:5}
+.dragging .drop{display:flex}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:12px 14px 24px}
+h1{font-size:15px;margin:0 0 2px}
+.sub{color:var(--ink3);margin:0 0 10px;font-size:12px}
+h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:16px 0 6px;font-weight:600}
+.ctl{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center;margin:5px 0}
+.ctl label{color:var(--ink2)}
+.ctl output{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--ink2);text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button,select,input[type=text],input[type=number]{font:inherit;color:var(--ink);background:#222;border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+button{cursor:pointer}
+button:hover{border-color:#555}
+button.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.file{display:block;border:1px dashed #444;border-radius:6px;padding:10px;text-align:center;color:var(--ink2);cursor:pointer}
+.file:hover{border-color:var(--accent);color:var(--ink)}
+.file input{display:none}
+.status{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--ink3);margin-top:6px;min-height:1.4em;white-space:pre-wrap}
+.bodies{display:grid;gap:4px}
+.body{display:grid;grid-template-columns:18px 30px 74px 1fr;gap:6px;align-items:center}
+.body input[type=color],.swatch input[type=color]{width:30px;height:24px;padding:0;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+.body input[type=text],.swatch input[type=text]{width:74px;font:12px ui-monospace,Menlo,Consolas,monospace;padding:3px 5px}
+.body span{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swatch{display:flex;gap:6px;align-items:center}
+.seg button.on{border-color:var(--accent);color:var(--accent)}
+progress{width:100%;height:8px;accent-color:var(--accent)}
+.note{color:var(--ink3);font-size:12px}
+a{color:var(--accent)}
+@media(max-width:800px){.app{grid-template-columns:1fr;height:auto}.stage{height:70vh}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage" id="stage">
+    <div class="frame" id="frame"><canvas id="c"></canvas></div>
+    <div class="drop">Drop STL / STEP</div>
+  </div>
+  <aside>
+    <h1>Dot Spin</h1>
+    <p class="sub">Orthographic dot cloud, no shading or depth cues: the spin direction is ambiguous, like the spinning dancer.</p>
+
+    <label class="file">Open STL / STEP / IGES (or drop on the view)
+      <input type="file" id="file" accept=".stl,.step,.stp,.iges,.igs" multiple>
+    </label>
+    <div class="status" id="status">Demo part loaded.</div>
+
+    <h2>Bodies</h2>
+    <label class="row note"><input type="checkbox" id="split" checked> Split STL into connected bodies</label>
+    <div class="bodies" id="bodies"></div>
+
+    <h2>Orientation</h2>
+    <div class="row">
+      <button data-rot="x">Rot X 90°</button><button data-rot="y">Rot Y 90°</button><button data-rot="z">Rot Z 90°</button><button id="rotReset">Reset</button>
+    </div>
+
+    <h2>Dots</h2>
+    <div class="ctl"><label for="edgeD">Edge density</label><input type="range" id="edgeD" min="0" max="20" step="0.1" value="4"><output></output></div>
+    <div class="ctl"><label for="faceD">Face density</label><input type="range" id="faceD" min="0" max="40" step="0.1" value="6"><output></output></div>
+    <div class="ctl"><label for="edgeA">Edge angle °</label><input type="range" id="edgeA" min="1" max="90" step="1" value="25"><output></output></div>
+    <div class="ctl"><label for="jitter">Edge jitter</label><input type="range" id="jitter" min="0" max="10" step="0.1" value="2"><output></output></div>
+    <div class="ctl"><label for="size">Dot size px</label><input type="range" id="size" min="0.5" max="8" step="0.1" value="2.2"><output></output></div>
+    <div class="ctl"><label for="edgeB">Edge bright</label><input type="range" id="edgeB" min="0" max="1" step="0.01" value="0.55"><output></output></div>
+    <div class="ctl"><label for="faceB">Face bright</label><input type="range" id="faceB" min="0" max="1" step="0.01" value="0.22"><output></output></div>
+    <div class="ctl"><label for="glow">Glow</label><input type="range" id="glow" min="0" max="2" step="0.01" value="0.8"><output></output></div>
+    <div class="ctl"><label for="vary">Sparkle</label><input type="range" id="vary" min="0" max="1" step="0.01" value="0.6"><output></output></div>
+    <div class="note" id="count"></div>
+
+    <h2>Motion &amp; view</h2>
+    <div class="ctl"><label for="speed">Speed °/s</label><input type="range" id="speed" min="0" max="180" step="1" value="45"><output></output></div>
+    <div class="ctl"><label for="tilt">Tilt °</label><input type="range" id="tilt" min="-45" max="45" step="0.5" value="8"><output></output></div>
+    <div class="ctl"><label for="zoom">Zoom</label><input type="range" id="zoom" min="0.3" max="2" step="0.01" value="1"><output></output></div>
+    <div class="row"><button id="dir">Direction: ⟳</button><button id="pause">Pause</button></div>
+    <div class="swatch" style="margin-top:8px"><span class="note" style="width:92px">Background</span><input type="color" id="bg" value="#000000"><input type="text" id="bgHex" value="#000000" maxlength="7"></div>
+
+    <h2>Export MP4</h2>
+    <div class="ctl"><label for="res">Size</label>
+      <select id="res" style="grid-column:span 2">
+        <option value="1080x1920">1080 × 1920 (9:16)</option>
+        <option value="1080x1350">1080 × 1350 (4:5)</option>
+        <option value="1080x1080">1080 × 1080 (1:1)</option>
+        <option value="1920x1080">1920 × 1080 (16:9)</option>
+        <option value="720x1280">720 × 1280 (9:16)</option>
+      </select></div>
+    <div class="ctl"><label for="turns">Rotations</label><input type="range" id="turns" min="0.5" max="6" step="0.5" value="1"><output></output></div>
+    <div class="ctl"><label for="fps">FPS</label><select id="fps" style="grid-column:span 2"><option>30</option><option selected>60</option></select></div>
+    <div class="ctl"><label for="mbps">Bitrate Mbps</label><input type="range" id="mbps" min="2" max="60" step="1" value="20"><output></output></div>
+    <div class="note" id="est"></div>
+    <div class="row" style="margin-top:8px"><button class="primary" id="export">Export MP4</button><button id="png">PNG frame</button></div>
+    <progress id="prog" value="0" max="1" hidden></progress>
+    <p class="note">One rotation loops seamlessly. MP4 export needs WebCodecs (Chrome, Edge, Safari 17+).</p>
+  </aside>
+</div>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "mp4-muxer":"https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
+
+const $ = id => document.getElementById(id);
+const MAX_BODIES = 64, MAX_DOTS = 4e6;
+const PALETTE = ['#bfe6ff','#ffd166','#ff8fa3','#9bf6a5','#c3a6ff','#ffb38a','#7ee8fa','#f4f1de'];
+
+// ---------- renderer ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false });
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100);
+const tiltG = new THREE.Group(), spinG = new THREE.Group(), offG = new THREE.Group(), orientG = new THREE.Group();
+scene.add(tiltG); tiltG.add(spinG); spinG.add(offG); offG.add(orientG);
+
+const colArr = Array.from({ length: MAX_BODIES }, () => new THREE.Vector4(1, 1, 1, 1));
+const mat = new THREE.ShaderMaterial({
+  uniforms: {
+    uCol: { value: colArr }, uSize: { value: 2 }, uScale: { value: 1 },
+    uEdgeB: { value: .5 }, uFaceB: { value: .2 }, uGlow: { value: .6 }, uVar: { value: .6 }
+  },
+  vertexShader: `
+    attribute float body; attribute float kind; attribute float rnd;
+    uniform vec4 uCol[${MAX_BODIES}]; uniform float uSize, uScale, uEdgeB, uFaceB, uGlow, uVar;
+    varying vec3 vCol;
+    void main(){
+      vec4 c = uCol[int(body + .5)];
+      float b = mix(uFaceB, uEdgeB, kind) * (1. - uVar * rnd * rnd) * c.w;
+      vCol = c.rgb * b;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      gl_PointSize = b > 0. ? uSize * uScale * (1. + uGlow * 1.5) : 0.;
+    }`,
+  fragmentShader: `
+    uniform float uGlow; varying vec3 vCol;
+    void main(){
+      vec2 p = gl_PointCoord * 2. - 1.; float r2 = dot(p, p);
+      if (r2 > 1.) discard;
+      float k = (1. + uGlow * 1.5); k *= k;           // core shrinks as sprite grows for halo
+      float a = exp(-r2 * k * 3.) + uGlow * .18 * exp(-r2 * 3.);
+      gl_FragColor = vec4(vCol * a, 1.);
+    }`,
+  transparent: true, depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor
+});
+const points = new THREE.Points(new THREE.BufferGeometry(), mat);
+points.frustumCulled = false;
+orientG.add(points);
+
+// ---------- state ----------
+let bodies = [];          // {name, color, visible, pos(Float32Array welded verts), tri(Uint32Array), area(Float32Array), normals, edges:{a,b,t1,t2}}
+let angle = 0, dirSign = 1, paused = false, exporting = false;
+let fitR = 1, fitH = 1;
+const S = {};             // slider values
+const sliders = ['edgeD','faceD','edgeA','jitter','size','edgeB','faceB','glow','vary','speed','tilt','zoom','turns','mbps'];
+const fmt = { edgeA: v => v + '°', tilt: v => v + '°', speed: v => v, zoom: v => (+v).toFixed(2) + '×', turns: v => v, mbps: v => v };
+const RESAMPLE = new Set(['edgeD','faceD','edgeA','jitter']);
+
+for (const id of sliders) {
+  const el = $(id), out = el.nextElementSibling;
+  const upd = () => { S[id] = +el.value; if (out) out.textContent = (fmt[id] || (v => v))(el.value); };
+  upd();
+  el.addEventListener('input', () => { upd(); if (RESAMPLE.has(id)) scheduleSample(); applyUniforms(); updateEst(); });
+}
+
+// ---------- geometry processing ----------
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// flat: Float32Array of triangle soup (9 floats/tri). Returns welded body.
+function buildBody(name, flat, eps) {
+  const map = new Map(), pos = [], nt = flat.length / 9, tri = new Uint32Array(nt * 3);
+  const inv = 1 / eps;
+  for (let i = 0; i < nt * 3; i++) {
+    const x = flat[i*3], y = flat[i*3+1], z = flat[i*3+2];
+    const k = Math.round(x*inv) + ',' + Math.round(y*inv) + ',' + Math.round(z*inv);
+    let id = map.get(k);
+    if (id === undefined) { id = pos.length / 3; map.set(k, id); pos.push(x, y, z); }
+    tri[i] = id;
+  }
+  return finishBody(name, new Float32Array(pos), tri);
+}
+
+function finishBody(name, pos, tri) {
+  const nt = tri.length / 3, nv = pos.length / 3;
+  const nrm = new Float32Array(nt * 3), area = new Float32Array(nt);
+  const ea = [], eb = [], et1 = [], et2 = [], emap = new Map();
+  for (let t = 0; t < nt; t++) {
+    const a = tri[t*3], b = tri[t*3+1], c = tri[t*3+2];
+    const ux = pos[b*3]-pos[a*3], uy = pos[b*3+1]-pos[a*3+1], uz = pos[b*3+2]-pos[a*3+2];
+    const vx = pos[c*3]-pos[a*3], vy = pos[c*3+1]-pos[a*3+1], vz = pos[c*3+2]-pos[a*3+2];
+    let nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+    const l = Math.hypot(nx, ny, nz); area[t] = l / 2;
+    if (l > 0) { nx /= l; ny /= l; nz /= l; }
+    nrm[t*3] = nx; nrm[t*3+1] = ny; nrm[t*3+2] = nz;
+    if (a === b || b === c || a === c) continue;
+    for (const [p, q] of [[a,b],[b,c],[c,a]]) {
+      const lo = p < q ? p : q, hi = p < q ? q : p, key = lo * nv + hi;
+      const e = emap.get(key);
+      if (e === undefined) { emap.set(key, ea.length); ea.push(lo); eb.push(hi); et1.push(t); et2.push(-1); }
+      else if (et2[e] === -1) et2[e] = t; else et2[e] = -2;   // non-manifold → always a feature
+    }
+  }
+  return { name, pos, tri, nrm, area, ea: Int32Array.from(ea), eb: Int32Array.from(eb), et1: Int32Array.from(et1), et2: Int32Array.from(et2) };
+}
+
+// split a welded body into connected components (union-find over triangles' vertices)
+function splitBody(b) {
+  const nv = b.pos.length / 3, nt = b.tri.length / 3, par = new Int32Array(nv).map((_, i) => i);
+  const find = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; };
+  for (let t = 0; t < nt; t++) { const r = find(b.tri[t*3]); par[find(b.tri[t*3+1])] = r; par[find(b.tri[t*3+2])] = find(b.tri[t*3]); }
+  const groups = new Map();
+  for (let t = 0; t < nt; t++) { const r = find(b.tri[t*3]); let g = groups.get(r); if (!g) groups.set(r, g = []); g.push(t); }
+  if (groups.size === 1) return [b];
+  let list = [...groups.values()].sort((x, y) => y.length - x.length);
+  // tiny fragments (<0.2% of tris) fold into the largest, cap at MAX_BODIES
+  const big = list.filter(g => g.length >= nt * 0.002), small = list.filter(g => g.length < nt * 0.002).flat();
+  list = big; if (small.length) list[0] = list[0].concat(small);
+  while (list.length > MAX_BODIES) { const g = list.pop(); list[list.length-1] = list[list.length-1].concat(g); }
+  return list.map((ts, i) => {
+    const remap = new Map(), pos = [], tri = new Uint32Array(ts.length * 3);
+    ts.forEach((t, j) => { for (let k = 0; k < 3; k++) { const v = b.tri[t*3+k]; let n = remap.get(v); if (n === undefined) { n = pos.length/3; remap.set(v, n); pos.push(b.pos[v*3], b.pos[v*3+1], b.pos[v*3+2]); } tri[j*3+k] = n; } });
+    return finishBody(`${b.name} #${i+1}`, new Float32Array(pos), tri);
+  });
+}
+
+function flatFromIndexed(pos, idx) {
+  if (!idx) return pos instanceof Float32Array ? pos : new Float32Array(pos);
+  const out = new Float32Array(idx.length * 3);
+  for (let i = 0; i < idx.length; i++) { const v = idx[i]; out[i*3] = pos[v*3]; out[i*3+1] = pos[v*3+1]; out[i*3+2] = pos[v*3+2]; }
+  return out;
+}
+
+// raw: [{name, flat}] in arbitrary units → normalize all together to diag = 1, weld, split
+function setModel(raw, split) {
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (const r of raw) for (let i = 0; i < r.flat.length; i += 3) for (let k = 0; k < 3; k++) { const v = r.flat[i+k]; if (v < mn[k]) mn[k] = v; if (v > mx[k]) mx[k] = v; }
+  const diag = Math.hypot(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]) || 1, c = mn.map((v, k) => (v + mx[k]) / 2);
+  let out = [];
+  for (const r of raw) {
+    const f = new Float32Array(r.flat.length);
+    for (let i = 0; i < f.length; i += 3) for (let k = 0; k < 3; k++) f[i+k] = (r.flat[i+k] - c[k]) / diag;
+    let b = buildBody(r.name, f, 1e-6);
+    out.push(...(split ? splitBody(b) : [b]));
+  }
+  out = out.slice(0, MAX_BODIES);
+  out.forEach((b, i) => { b.color = PALETTE[i % PALETTE.length]; b.visible = true; });
+  bodies = out;
+  renderBodyList(); sample(); applyUniforms();
+}
+
+// ---------- sampling ----------
+let sampleT = 0;
+function scheduleSample() { clearTimeout(sampleT); sampleT = setTimeout(sample, 60); }
+
+function sample() {
+  const cosA = Math.cos(S.edgeA * Math.PI / 180);
+  const edgeD = S.edgeD * 1000, faceD = S.faceD * 10000;   // per unit length / unit² (unit = model diagonal)
+  const jit = S.jitter / 1000;
+  const P = [], B = [], K = [], R = [];
+  let nE = 0, nF = 0;
+  bodies.forEach((b, bi) => {
+    const r = rng(1234 + bi * 7919), pos = b.pos, tri = b.tri;
+    // edges
+    for (let e = 0; e < b.ea.length; e++) {
+      const t1 = b.et1[e], t2 = b.et2[e];
+      if (t2 >= 0) { const d = b.nrm[t1*3]*b.nrm[t2*3] + b.nrm[t1*3+1]*b.nrm[t2*3+1] + b.nrm[t1*3+2]*b.nrm[t2*3+2]; if (d > cosA) continue; }
+      const a = b.ea[e]*3, c = b.eb[e]*3;
+      const dx = pos[c]-pos[a], dy = pos[c+1]-pos[a+1], dz = pos[c+2]-pos[a+2];
+      const n = Math.floor(Math.hypot(dx, dy, dz) * edgeD + r());
+      for (let i = 0; i < n; i++) {
+        const t = r(), g = () => (r() + r() + r() - 1.5) * jit;
+        P.push(pos[a]+dx*t+g(), pos[a+1]+dy*t+g(), pos[a+2]+dz*t+g()); B.push(bi); K.push(1); R.push(r());
+      }
+      nE += n;
+    }
+    // faces
+    for (let t = 0; t < b.area.length; t++) {
+      const n = Math.floor(b.area[t] * faceD + r());
+      if (!n) continue;
+      const a = tri[t*3]*3, bb = tri[t*3+1]*3, c = tri[t*3+2]*3;
+      for (let i = 0; i < n; i++) {
+        let u = r(), v = r(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+        const w = 1 - u - v;
+        P.push(pos[a]*w+pos[bb]*u+pos[c]*v, pos[a+1]*w+pos[bb+1]*u+pos[c+1]*v, pos[a+2]*w+pos[bb+2]*u+pos[c+2]*v); B.push(bi); K.push(0); R.push(r());
+      }
+      nF += n;
+    }
+  });
+  let total = B.length;
+  if (total > MAX_DOTS) total = MAX_DOTS;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P.slice(0, total*3)), 3));
+  g.setAttribute('body', new THREE.BufferAttribute(new Float32Array(B.slice(0, total)), 1));
+  g.setAttribute('kind', new THREE.BufferAttribute(new Float32Array(K.slice(0, total)), 1));
+  g.setAttribute('rnd', new THREE.BufferAttribute(new Float32Array(R.slice(0, total)), 1));
+  points.geometry.dispose(); points.geometry = g;
+  $('count').textContent = `${nE.toLocaleString()} edge + ${nF.toLocaleString()} face dots` + (B.length > MAX_DOTS ? ` (capped at ${MAX_DOTS/1e6}M)` : '');
+  refit();
+}
+
+// center the spin axis on the oriented model and size the ortho view
+function refit() {
+  const p = points.geometry.attributes.position; if (!p) return;
+  const q = orientG.quaternion, v = new THREE.Vector3();
+  const mn = new THREE.Vector3(Infinity, Infinity, Infinity), mx = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  for (const b of bodies) for (let i = 0; i < b.pos.length; i += 3) { v.set(b.pos[i], b.pos[i+1], b.pos[i+2]).applyQuaternion(q); mn.min(v); mx.max(v); }
+  const c = mn.clone().add(mx).multiplyScalar(.5);
+  offG.position.copy(c).negate();
+  let R = 0;
+  for (const b of bodies) for (let i = 0; i < b.pos.length; i += 3) { v.set(b.pos[i], b.pos[i+1], b.pos[i+2]).applyQuaternion(q).sub(c); R = Math.max(R, Math.hypot(v.x, v.z)); }
+  fitR = R || .5; fitH = (mx.y - mn.y) / 2 || .5;
+  updateCamera();
+}
+
+function updateCamera() {
+  const w = canvas.width, h = canvas.height, a = w / h, t = S.tilt * Math.PI / 180;
+  const vert = fitH * Math.cos(t) + fitR * Math.abs(Math.sin(t));
+  const halfH = Math.max(vert, fitR / a) * 1.12 / S.zoom;
+  camera.left = -halfH * a; camera.right = halfH * a; camera.top = halfH; camera.bottom = -halfH;
+  camera.updateProjectionMatrix();
+  tiltG.rotation.x = t;
+  mat.uniforms.uScale.value = h / 1080;
+}
+
+function applyUniforms() {
+  const u = mat.uniforms;
+  u.uSize.value = S.size; u.uEdgeB.value = S.edgeB; u.uFaceB.value = S.faceB; u.uGlow.value = S.glow; u.uVar.value = S.vary;
+  const col = new THREE.Color();
+  bodies.forEach((b, i) => { col.set(b.color); colArr[i].set(col.r, col.g, col.b, b.visible ? 1 : 0); });
+  updateCamera();
+}
+
+// ---------- body list ----------
+function renderBodyList() {
+  const el = $('bodies'); el.innerHTML = '';
+  bodies.forEach(b => {
+    const row = document.createElement('div'); row.className = 'body';
+    row.innerHTML = `<input type="checkbox" ${b.visible ? 'checked' : ''} title="Show"><input type="color" value="${b.color}"><input type="text" value="${b.color}" maxlength="7"><span title=""></span>`;
+    const [vis, pick, hex, name] = row.children;
+    name.textContent = b.name; name.title = b.name;
+    vis.onchange = () => { b.visible = vis.checked; applyUniforms(); };
+    pick.oninput = () => { b.color = hex.value = pick.value; applyUniforms(); };
+    hex.oninput = () => { const v = normHex(hex.value); if (v) { b.color = pick.value = v; applyUniforms(); } };
+    el.appendChild(row);
+  });
+}
+const normHex = s => { s = s.trim().replace(/^#?/, '#'); if (/^#[0-9a-f]{3}$/i.test(s)) s = '#' + [...s.slice(1)].map(c => c + c).join(''); return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : null; };
+
+// ---------- background ----------
+function setBg(v) { scene.background = new THREE.Color(v); $('bg').value = v; }
+$('bg').oninput = () => { $('bgHex').value = $('bg').value; setBg($('bg').value); };
+$('bgHex').oninput = () => { const v = normHex($('bgHex').value); if (v) setBg(v); };
+setBg('#000000');
+
+// ---------- orientation ----------
+document.querySelectorAll('[data-rot]').forEach(btn => btn.onclick = () => {
+  const ax = { x: [1,0,0], y: [0,1,0], z: [0,0,1] }[btn.dataset.rot];
+  orientG.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...ax), Math.PI / 2));
+  refit();
+});
+const zUp = () => orientG.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);   // CAD Z-up → screen Y-up
+$('rotReset').onclick = () => { zUp(); refit(); };
+$('dir').onclick = () => { dirSign *= -1; $('dir').textContent = 'Direction: ' + (dirSign > 0 ? '⟳' : '⟲'); };
+$('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'Play' : 'Pause'; };
+
+// ---------- layout ----------
+function exportSize() { const [w, h] = $('res').value.split('x').map(Number); return { w, h }; }
+function layout() {
+  if (exporting) return;
+  const { w, h } = exportSize(), st = $('stage'), fr = $('frame');
+  const aw = st.clientWidth - 32, ah = st.clientHeight - 32, s = Math.min(aw / w, ah / h);
+  const cw = Math.max(50, Math.floor(w * s)), ch = Math.max(50, Math.floor(h * s));
+  fr.style.width = cw + 'px'; fr.style.height = ch + 'px';
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(cw, ch, false);
+  updateCamera();
+}
+addEventListener('resize', layout);
+$('res').onchange = () => { layout(); updateEst(); };
+$('fps').onchange = updateEst;
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (exporting) return;
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (!paused) angle += dirSign * S.speed * dt * Math.PI / 180;
+  spinG.rotation.y = angle;
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+
+// ---------- loading ----------
+const status = m => $('status').textContent = m;
+let occtP = null;
+function loadOcct() {
+  if (occtP) return occtP;
+  const base = 'https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/';
+  occtP = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = base + 'occt-import-js.js';
+    s.onload = () => occtimportjs({ locateFile: f => base + f }).then(res, rej);
+    s.onerror = () => rej(new Error('could not load STEP reader'));
+    document.head.appendChild(s);
+  });
+  return occtP;
+}
+
+async function readFiles(files) {
+  files = [...files]; if (!files.length) return;
+  const big = files.find(f => f.size > 60e6);
+  if (big && !confirm(`${big.name} is ${(big.size/1e6).toFixed(0)} MB; this may be slow. Continue?`)) return;
+  const raw = [];
+  try {
+    for (const f of files) {
+      const ext = f.name.split('.').pop().toLowerCase(), base = f.name.replace(/\.[^.]+$/, '');
+      status(`Reading ${f.name}…`); await new Promise(r => setTimeout(r, 30));
+      const buf = await f.arrayBuffer();
+      if (ext === 'stl') {
+        const g = new STLLoader().parse(buf);
+        raw.push({ name: base, flat: g.attributes.position.array, stl: true });
+      } else if (['step','stp','iges','igs'].includes(ext)) {
+        status(`Loading STEP reader…`);
+        const occt = await loadOcct();
+        status(`Tessellating ${f.name}…`); await new Promise(r => setTimeout(r, 30));
+        const fn = ext.startsWith('i') ? occt.ReadIgesFile : occt.ReadStepFile;
+        const res = fn(new Uint8Array(buf), { linearUnit: 'millimeter', linearDeflectionType: 'bounding_box_ratio', linearDeflection: 0.0015, angularDeflection: 0.25 });
+        if (!res.success) throw new Error(`could not read ${f.name}`);
+        res.meshes.forEach((m, i) => raw.push({ name: m.name || `${base} ${i+1}`, flat: flatFromIndexed(m.attributes.position.array, m.index && m.index.array) }));
+      } else throw new Error(`unsupported file: ${f.name}`);
+    }
+    status('Sampling dots…'); await new Promise(r => setTimeout(r, 30));
+    zUp();
+    setModel(raw, $('split').checked && raw.every(r => r.stl));
+    status(`${files.map(f => f.name).join(', ')}: ${bodies.length} bod${bodies.length === 1 ? 'y' : 'ies'}, ${bodies.reduce((s, b) => s + b.tri.length / 3, 0).toLocaleString()} triangles.`);
+    lastFiles = files;
+  } catch (e) { console.error(e); status('Error: ' + e.message); }
+}
+let lastFiles = null;
+$('file').onchange = e => readFiles(e.target.files);
+$('split').onchange = () => lastFiles && readFiles(lastFiles);
+const app = $('app'); let dragN = 0;
+app.addEventListener('dragenter', e => { e.preventDefault(); dragN++; app.classList.add('dragging'); });
+app.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; app.classList.remove('dragging'); } });
+app.addEventListener('dragover', e => e.preventDefault());
+app.addEventListener('drop', e => { e.preventDefault(); dragN = 0; app.classList.remove('dragging'); readFiles(e.dataTransfer.files); });
+
+// ---------- demo part: a bracket-ish plate + a pin ----------
+function demo() {
+  const sh = new THREE.Shape();
+  sh.moveTo(-40, -70); sh.lineTo(40, -70); sh.lineTo(48, 20); sh.lineTo(75, 45); sh.absarc(75, 55, 10, -Math.PI/2, Math.PI/2, false);
+  sh.lineTo(30, 70); sh.lineTo(-35, 70); sh.lineTo(-50, 0); sh.closePath();
+  const hole = (x, y, r) => { const h = new THREE.Path(); h.absarc(x, y, r, 0, Math.PI * 2, true); sh.holes.push(h); };
+  hole(0, 5, 28); hole(-18, 55, 6); hole(18, 55, 6); hole(75, 55, 5); hole(-25, -52, 7); hole(25, -52, 7);
+  const plate = new THREE.ExtrudeGeometry(sh, { depth: 22, bevelEnabled: true, bevelSize: 2, bevelThickness: 2, bevelSegments: 1, curveSegments: 40 }).toNonIndexed();
+  const pin = new THREE.CylinderGeometry(6, 6, 50, 32, 1).rotateZ(Math.PI / 2).translate(70, -35, 11).toNonIndexed();
+  setModel([{ name: 'Plate', flat: plate.attributes.position.array }, { name: 'Pin', flat: pin.attributes.position.array }], false);
+  orientG.quaternion.identity(); refit();
+}
+
+// ---------- export ----------
+function updateEst() {
+  const turns = S.turns, dur = S.speed > 0 ? turns * 360 / S.speed : 4;
+  $('est').textContent = `${dur.toFixed(1)} s · ≈ ${(S.mbps * dur / 8).toFixed(1)} MB` + (S.speed === 0 ? ' (speed is 0: 4 s still)' : '');
+}
+
+async function pickCodec(w, h, bitrate, fps) {
+  if (!('VideoEncoder' in window)) return null;
+  for (const codec of ['avc1.640034', 'avc1.640033', 'avc1.64002A', 'avc1.4d0034', 'avc1.42003E']) {
+    const cfg = { codec, width: w, height: h, bitrate, framerate: fps, avc: { format: 'avc' } };
+    try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch {}
+  }
+  return null;
+}
+
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+const fileBase = () => (bodies[0]?.name || 'dotspin').replace(/[^\w-]+/g, '_');
+
+function withExportSize(fn) {
+  const { w, h } = exportSize(), pr = renderer.getPixelRatio(), old = new THREE.Vector2(); renderer.getSize(old);
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false); updateCamera();
+  try { return fn(w, h); } finally { renderer.setPixelRatio(pr); renderer.setSize(old.x, old.y, false); updateCamera(); }
+}
+
+$('png').onclick = () => withExportSize(() => { renderer.render(scene, camera); canvas.toBlob(b => download(b, fileBase() + '.png')); });
+
+$('export').onclick = async () => {
+  const { w, h } = exportSize(), fps = +$('fps').value, bitrate = S.mbps * 1e6;
+  const cfg = await pickCodec(w, h, bitrate, fps);
+  if (!cfg) { status('This browser cannot encode H.264 MP4 (no WebCodecs). Try Chrome or Edge.'); return; }
+  const dur = S.speed > 0 ? S.turns * 360 / S.speed : 4, n = Math.round(dur * fps);
+  const step = S.speed > 0 ? dirSign * (S.turns * 2 * Math.PI) / n : 0;   // exact loop
+  exporting = true; $('export').disabled = true; $('prog').hidden = false;
+  const pr = renderer.getPixelRatio(), old = new THREE.Vector2(); renderer.getSize(old);
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false); updateCamera();
+  const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: w, height: h, frameRate: fps }, fastStart: 'in-memory' });
+  let err = null;
+  const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => err = e });
+  enc.configure(cfg);
+  const a0 = angle;
+  try {
+    for (let i = 0; i < n; i++) {
+      if (err) throw err;
+      spinG.rotation.y = a0 + step * i;
+      renderer.render(scene, camera);
+      const f = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
+      enc.encode(f, { keyFrame: i % (fps * 2) === 0 }); f.close();
+      while (enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 2));
+      if (i % 10 === 0) { $('prog').value = i / n; status(`Encoding frame ${i}/${n}…`); await new Promise(r => setTimeout(r, 0)); }
+    }
+    await enc.flush(); muxer.finalize();
+    const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    download(blob, fileBase() + '_dotspin.mp4');
+    status(`Exported ${w}×${h} ${fps} fps, ${dur.toFixed(1)} s, ${(blob.size / 1e6).toFixed(1)} MB.`);
+  } catch (e) { console.error(e); status('Export failed: ' + e.message); }
+  finally {
+    try { enc.close(); } catch {}
+    renderer.setPixelRatio(pr); renderer.setSize(old.x, old.y, false); updateCamera();
+    exporting = false; $('export').disabled = false; $('prog').hidden = true; last = performance.now();
+  }
+};
+
+layout(); demo(); updateEst();
+window.__dotspin = { readFiles, status: () => $('status').textContent };
+</script>
+</body>
+</html>
