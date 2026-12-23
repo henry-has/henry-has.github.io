@@ -283,7 +283,7 @@ const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;PH.lay
 const ro=new ResizeObserver(size);ro.observe(cv);addEventListener('scroll',kick,{passive:true});size();pose(goal());msg.hidden=true;
 };
 const get=u=>new Promise((ok,no)=>{const q=document.createElement('script');q.src=u;q.onload=ok;q.onerror=no;document.body.appendChild(q)});
-Promise.all([get('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'),get('data.js')]).then(start).catch(e=>{console.error(e);$('track').classList.add('done');$('cue').style.display='none';msg.hidden=false;msg.style.background='rgba(235,235,235,.85)';msg.textContent='The 3D view could not load, so this is the photo only.'});
+Promise.all([get('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'),fetch('data.js',{cache:'no-cache'}).then(r=>r.blob()).catch(()=>{}).then(()=>get('data.js'))]).then(start).catch(e=>{console.error(e);$('track').classList.add('done');$('cue').style.display='none';msg.hidden=false;msg.style.background='rgba(235,235,235,.85)';msg.textContent='The 3D view could not load, so this is the photo only.'});
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
