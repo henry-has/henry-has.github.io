@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 High-Voltage Battery Module · Henry Haskins</title>
 <meta name="description" content="2027 Longhorn Racing FSAE Electric high-voltage battery module: CNC FR4 cell carriers, laser-cut nickel busbars, recessed PEM studs, and a 3D-printed cooling baffle.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
 *{box-sizing:border-box}
-body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1080px;margin:56px auto;padding:0 24px;color:#111;background:#fff}
+body{font:16px/1.6 -apple-system,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;max-width:1080px;margin:56px auto;padding:0 24px;color:#111;background:#fff}
 a{color:#111}
 img{display:block;max-width:100%;height:auto}
-.back,.m,h2{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
+.back,.m,h2{font:13px/1.5 -apple-system,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;color:#666}
 .back{text-decoration:none}
 .back:hover{text-decoration:underline}
 h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
@@ -18,15 +19,16 @@ h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .m{margin:0 0 32px}
 .hero{margin:0 0 20px}
 .specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #e5e5e5;margin:0}
-.specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
+.specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 -apple-system,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
 .desc{margin:20px 0 40px;font-size:17px;line-height:1.7;color:#111}
-.facts{font-weight:500}.facts i{font-style:normal;color:#999;margin:0 10px}
+.facts{font-weight:500}.facts i{font-style:normal;color:#999;margin:0 6px}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 .card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
+.card:last-child:nth-child(odd){grid-column:1/-1}
 .card>img,.card>video,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo img{width:100%;aspect-ratio:8/10;object-fit:contain}
 .card>div:last-child{padding:16px 22px 18px}.card h3{font-size:17px;margin:0 0 2px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
-.card b{font-size:22px;font-weight:600;display:block;line-height:1.2}.card .k{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
+.card b{font-size:22px;font-weight:600;display:block;line-height:1.2}.card .k{font:13px/1.5 -apple-system,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;color:#666}
 .card p{margin:0;font-size:15px;color:#555}
 section{scroll-margin-top:24px}
 h2{font-weight:400;margin:0 0 20px;padding-bottom:8px;border-bottom:1px solid #111}
@@ -41,48 +43,131 @@ figure{margin:0}
 .figs.c3{grid-template-columns:3fr 2fr}
 figure img{width:100%;border:1px solid #e5e5e5}
 .hero img{border:0}
-figcaption{font-size:14px;color:#555;margin-top:8px}
+figcaption{font-size:14px;color:#555;margin-top:8px}figcaption a{color:inherit}
 .stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:16px 0 4px}
 .stats div{font-size:14px;color:#555}
 .stats b{display:block;font-size:26px;font-weight:600;color:#111;line-height:1.2}
 @media(max-width:820px){.cards{grid-template-columns:1fr}.specs{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:720px){body{margin:32px auto;padding:0 18px}h1{font-size:24px}.row,.figs.c3{grid-template-columns:1fr}}
-@media(prefers-color-scheme:dark){
-body{color:#e6e6e3;background:#121212}
-a,h1,h3,.stats b{color:#fff}
-.back,.m,h2{color:#999}
-h2{border-bottom-color:#555}
-figure img{border-color:#262626}
-section p{color:#c8c8c4}
-figcaption,.stats div{color:#aaa}
-.lede{color:#d6d6d2}
-.specs{border-color:#555 #262626}
-.specs dt,.card .k{color:#999}
-.desc{color:#e6e6e3}
-.card,.card>img,.card>video,.duo{border-color:#262626}
-.card p{color:#aaa}
-}
+:root{color-scheme:light}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}.shots img{width:100%;aspect-ratio:16/10;object-fit:cover}.shots .full{grid-column:1/-1}
+@media(max-width:720px){.shots{grid-template-columns:minmax(0,1fr)}}
+/* the whole page holds still while scrolling runs the animation. --st: where the picture starts inside the page, measured below */
+#track{--ww:min(1032px,100vw - 48px);--mt:56px;--st:212px;--ph:min(var(--ww)*.66,max(300px,100svh - var(--mt) - var(--st) - 72px))}
+#track::after{content:"";display:block;height:600vh}#track.done::after{display:none}
+#pin{position:sticky;top:min(var(--mt),100svh - var(--st) - var(--ph) - 16px)}
+#stage{position:relative;height:var(--ph);overflow:hidden;background:radial-gradient(circle at 15% 40%,#f4f4f4,#cdcdcd)}
+#stage canvas{display:block;width:100%;height:100%}
+#ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#msg{position:absolute;inset:auto 0 0;padding:10px 16px;text-align:center;font-size:13px;color:#222}#msg[hidden]{display:none}
+#cue{position:absolute;left:50%;bottom:22px;width:22px;height:22px;margin-left:-11px;border:solid #444;border-width:0 3px 3px 0;transform:rotate(45deg);transition:opacity .3s}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#444;transform-origin:0 0;transform:scaleX(0)}
+@media(max-width:720px){#track{--ww:calc(100vw - 36px);--mt:32px}}@media(max-width:560px){#track{--ph:min(var(--ww)*1.15,max(300px,100svh - var(--mt) - var(--st) - 16px))}}
+#again{position:absolute;right:12px;top:12px;padding:5px 14px;border:0;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font:inherit;font-size:14px;cursor:pointer}#again[hidden]{display:none}
+/* type: 28 title, 17 text, 14 small */
+body,.lede,header p,td a{font-size:17px;line-height:1.5}
+body,button{letter-spacing:-.014em}h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.021em}
+.back,.m,.desc,figcaption,th,header .c,td:last-child,#again,#msg{font-size:14px;line-height:1.5;letter-spacing:-.006em}
+@supports(font:-apple-system-body){body,button,h1,.back,.m,.desc,figcaption,th,header .c,td:last-child,#again,#msg{letter-spacing:normal}}
+.desc,figcaption{color:#555;margin-top:10px}
 </style>
 </head>
 <body>
+<div id="track"><div id="pin">
 <a class="back" href="../">&larr; Henry Haskins</a>
 
 <h1>2027 High-Voltage Battery Module</h1>
 <p class="lede">Owned design of the CNC FR4 cell carriers and laser-cut nickel busbars for Longhorn Racing's 2027 Formula SAE Electric accumulator.</p>
 <p class="m">In design · fabrication for the 2027 car</p>
 
-<img class="hero" src="module-render.jpg" width="1600" height="1127" alt="Render of the 2027 battery module: FR4 cell carriers, wavy laser-cut nickel busbars joining the cells, BMS board on top, and two lifting straps">
-<p class="desc">One of six modules in the 2027 accumulator.<br><span class="facts">66 Reliance RS50 cells<i>·</i>22s3p<i>·</i>92.4&nbsp;V max<i>·</i>~1.2&nbsp;kWh<i>·</i>~6&nbsp;kg</span></p>
-<div class="cards">
-<div class="card"><div class="duo"><img src="busbar-current.png" alt="Busbar current density"><img src="busbar-temp.png" alt="Busbar temperature rise"></div><div><h3>Busbars</h3><p><a href="../nickel-fuse-testing/">Fusible links</a>, with current and heat simulated.</p></div></div>
-<div class="card"><img src="torque-coupon.jpg" alt="" loading="lazy"><div><h3>Recessed PEM studs</h3><p>Torque-out testing on soft 1100 aluminum coupons.</p></div></div>
-<div class="card"><img src="case-pin-close.jpg" alt="" loading="lazy"><div><h3>Case attachment</h3><p>Positive-locking, nonconductive pin, sized for 20&nbsp;g shear.</p></div></div>
-<div class="card"><img src="carrier-crop.jpg" alt="" loading="lazy"><div><h3>Cell carriers</h3><p>CNC FR4 that holds every cell, sized for 40&nbsp;g buckling.</p></div></div>
-<div class="card"><img src="baffle-crop.jpg" alt="" loading="lazy"><div><h3>Cooling baffle</h3><p>Wavy air path, sized like a tube bank.</p></div></div>
-<div class="card"><img src="dcir-surface.png" alt="" style="object-fit:contain" loading="lazy"><div><h3>Pack simulator</h3><p>My own <a href="../rs50-pack-sim/">electro-thermal model</a> validates the cooling.</p></div></div>
+<div id="stage"><canvas id="c" role="img" aria-label="Exploded view of the 2027 battery module. Scrolling pulls out the case pin, lifts off the lifting straps, moves the terminals and nickel busbars outward, then separates the FR4 plates and cooling baffles from the 66 cells, and puts it all back together."></canvas>
+<img id="ph" src="poster.png" alt=""><button id="again" type="button" hidden>Replay</button><div id="msg" hidden></div><div id="cue" aria-hidden="true"></div><div id="bar" aria-hidden="true"></div></div>
+<p class="desc">One of six modules in the 2027 accumulator, each with 66 Reliance RS50 cells in 22s3p</p>
+<div class="shots">
+<figure><img src="busbars.jpg" width="1600" height="1000" alt="Simulated current and heat in one nickel busbar" loading="lazy"><figcaption>Current and heat in a busbar with fusible links</figcaption></figure>
+<figure><img src="torque-coupon.jpg" width="720" height="450" alt="Digital torque wrench on a stud in an aluminum test strip" loading="lazy"><figcaption>Torque testing recessed PEM studs in soft aluminum</figcaption></figure>
+<figure><img src="case-pin-close.jpg" width="1148" height="696" alt="Close-up of the pin and clip that lock the module into the case" loading="lazy"><figcaption>Positive-locking pin holds the module in the case</figcaption></figure>
+<figure><img src="carriers.jpg" width="1600" height="1000" alt="CAD close-up of nickel busbars on the FR4 cell carrier" loading="lazy"><figcaption>CNC FR4 carriers hold every cell</figcaption></figure>
+<figure><img src="baffle-crop.jpg" width="515" height="322" alt="Airflow simulation of the cooling baffle" loading="lazy"><figcaption>Wavy cooling baffle, sized like a tube bank</figcaption></figure>
+<figure><img src="dcir-surface.png" width="562" height="400" alt="Surface plot of cell resistance against temperature and charge" loading="lazy" style="object-fit:contain"><figcaption>Cell resistance map from my <a href="../rs50-pack-sim/">pack simulator</a></figcaption></figure>
 </div>
-
-
+</div></div>
+<script>
+{const t=document.getElementById('track'),p=document.getElementById('pin'),g=document.getElementById('stage'),f=()=>t.style.setProperty('--st',Math.ceil(g.getBoundingClientRect().top-p.getBoundingClientRect().top)+'px');f();addEventListener('resize',f);document.fonts.ready.then(f)}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), msg=$('msg');
+const start=()=>{
+const T=THREE, D=window.MOD, cv=$('c');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.toneMapping=T.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
+const S=new T.Scene(), cam=new T.PerspectiveCamera(20,1,10,9000); cam.up.set(0,0,1);
+// studio: bright strips on a gray room, so bare metal gets hard light and dark bands
+{const e=new T.Scene(); e.background=new T.Color(.42,.42,.43);
+ const box=(x,y,z,a,b,c,v)=>{const m=new T.Mesh(new T.BoxGeometry(a,b,c),new T.MeshBasicMaterial({color:new T.Color(v,v,v)}));m.position.set(x,y,z);e.add(m)};
+ box(0,0,9,9,9,.2,3.2); box(-9,-4,3,.2,3,7,5); box(-3,-10,2,2,.2,8,5); box(3,-10,1,1.2,.2,9,3.2); box(0,-10,0,.8,.2,10,.03); box(-6,-9,0,1.4,.3,9,.04); box(9,0,2,.2,8,5,1.5); box(0,0,-9,18,18,.2,.12); box(-3,10,2,2,.2,8,5); box(3,10,1,1.2,.2,9,3.2); box(0,10,0,.8,.2,10,.03);
+ const p=new T.PMREMGenerator(R); S.environment=p.fromScene(e,.012).texture;}
+const sun=new T.DirectionalLight(0xffffff,1.6); sun.position.set(-600,-500,900); S.add(sun); const fill=new T.DirectionalLight(0xffffff,.9); fill.position.set(-300,800,500); S.add(fill);
+// geometry
+const dec=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
+const geo={},unpack=p=>{const q=dec(p.p,Uint16Array),n=dec(p.n,Int8Array),P=new Float32Array(q.length),N=new Float32Array(q.length);
+ for(let i=0;i<q.length;i++){P[i]=p.lo[i%3]+q[i]*p.sc;N[i]=n[i]/127}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(new T.BufferAttribute(dec(p.i,p.w?Uint32Array:Uint16Array),1));return g};
+for(const k in D.parts)geo[k]=unpack(D.parts[k]);
+// materials
+const M=(c,m,r,o)=>new T.MeshStandardMaterial(Object.assign({color:c,metalness:m,roughness:r},o));
+const mat={fr4:M(0x262729,0,.55),baf:M(0x3a3b3e,0,.7),nick:M(0xd9d6ce,1,.34),alu:M(0xb4b9c0,1,.36),steel:M(0xc3c6ca,1,.26),gold:M(0xe0b04a,1,.25),black:M(0x18181a,0,.5),strap:M(0x1b1b1d,0,.85),pcb:M(0x1f6b3a,0,.5),chip:M(0x101012,0,.4),white:M(0xeeeeea,0,.5),can:M(0x8d96a8,.35,.38)};
+const G={},box=new T.Box3(),add=(n,...L)=>{const g=new T.Group();for(const[k,m]of L){const I=D.inst[k],q=I?new T.InstancedMesh(geo[k],mat[m],I.length):new T.Mesh(geo[k],mat[m]);if(I){const x=new T.Matrix4();I.forEach((v,j)=>q.setMatrixAt(j,x.makeTranslation(...v)));q.frustumCulled=false}g.add(q)}
+ S.add(g);const b=new T.Box3();for(const[k]of L){geo[k].computeBoundingBox();for(const v of D.inst[k]||[[0,0,0]])b.union(box.copy(geo[k].boundingBox).translate(new T.Vector3(...v)))}G[n]={g,b}};
+add('cells',['cellA','can'],['cellB','can']);add('sideL',['sideL','fr4']);add('sideR',['sideR','fr4'],['bush','black']);
+add('roof',['top','fr4'],['pcb','pcb'],['ic','chip'],['fuse','white'],['solder','steel'],['cst2','gold']); // the board stays whole on the top plate
+add('bot',['bot','fr4']);add('bafT',['bafT','baf']);add('bafB',['bafB','baf']);add('nickL',['nickL','nick'],['nickT','nick']);add('nickR',['nickR','nick']);
+add('term',['term','alu'],['stud','steel'],['cst','gold']);add('head',['head','steel']);add('hwA',['washA','steel'],['nutA','steel']);add('hwB',['washB','steel'],['nutB','steel']);
+add('cover',['cover','black']);add('strap',['strap','strap']);add('pin',['pin','black']);add('clip',['clip','steel']);
+// timeline
+const cl=(x,a,b)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*x*(x*(6*x-15)+10)};
+const set=(n,x,y,z)=>G[n].g.position.set(x,y,z),names=Object.keys(G),v=new T.Vector3(),rt=new T.Vector3(),up=new T.Vector3(),dir=new T.Vector3(),ctr=new T.Vector3(),RAD=Math.PI/180,TK=Math.tan(10*RAD);
+let asp=1,fin=false;
+// exact perspective fit: smallest distance and offset that keep every point in view
+const fit=P=>{let a=-1e9,b=-1e9,c=-1e9,d=-1e9;const kx=TK*asp;for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]);const X=v.dot(rt)/kx,Y=v.dot(up)/TK,D=v.dot(dir);if(X+D>a)a=X+D;if(D-X>b)b=D-X;if(Y+D>c)c=Y+D;if(D-Y>d)d=D-Y}
+ return[(a-b)/2*kx,(c-d)/2*TK,Math.max((a+b)/2,(c+d)/2)]};
+function pose(U){
+ // apart 0-.5, hold, back together .6-.97
+ const t=U<.5?U/.5:U<.6?1:Math.max(0,1-(U-.6)/.37);
+ const clip=cl(t,.02,.12),pin=cl(t,.08,.22),cov=cl(t,.12,.26),st=cl(t,.14,.30),term=cl(t,.24,.42),hw=cl(t,.36,.52),nik=cl(t,.38,.56),roof=cl(t,.50,.68),side=cl(t,.56,.76),baf=cl(t,.68,.90);
+ const top=60*roof+28*baf,low=-(48*roof+28*baf);
+ set('clip',0,0,36*clip+top);set('pin',0,-118*pin,top+18*pin);set('cover',0,0,30*cov+top);set('strap',0,0,42*st+top);
+ set('roof',0,0,top);set('bafT',0,0,34*baf);set('bot',0,0,low);set('bafB',0,0,-34*baf);
+ set('sideL',0,-58*side,0);set('sideR',0,58*side,0);set('nickL',0,-52*nik-58*side,0);set('nickR',0,52*nik+58*side,0);
+ set('term',0,-112*term-58*side,0);set('head',0,-84*term-58*side,0);set('hwA',-52*hw,0,0);set('hwB',52*hw,0,0);
+ // camera: stays in a 3/4 view, never square to a side
+ const c=cl(t,.15,.9),az=(-62+20*c)*RAD,el=(21+7*c)*RAD;
+ dir.set(Math.cos(az)*Math.cos(el),Math.sin(az)*Math.cos(el),Math.sin(el));rt.crossVectors(up.set(0,0,1),dir).normalize();up.crossVectors(dir,rt);
+ const Q=[];for(const n of names){const B=G[n].b,p=G[n].g.position;for(let i=0;i<8;i++)Q.push((i&1?B.max.x:B.min.x)+p.x,(i&2?B.max.y:B.min.y)+p.y,(i&4?B.max.z:B.min.z)+p.z)}
+ let[cx,cy,dist]=fit(Q);dist*=1.05;ctr.set(0,0,0).addScaledVector(rt,cx).addScaledVector(up,cy);
+ cam.position.copy(ctr).addScaledVector(dir,dist);cam.lookAt(ctr);cam.near=Math.max(10,dist*.25);cam.far=dist+3000;cam.updateProjectionMatrix();R.render(S,cam);
+}
+const tr=$('track'),cue=$('cue'),bar=$('bar'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+let cur=-1,run=false,last=0;
+const goal=()=>{if(fin)return 1;const r=tr.getBoundingClientRect(),p=$('pin'),m=r.height-p.offsetHeight;return m>0?Math.min(1,Math.max(0,(parseFloat(getComputedStyle(p).top)-r.top)/m)):0};
+const step=now=>{const dt=Math.min(100,now-last||16);last=now;const g=goal();cur=cur<0||calm.matches||Math.abs(g-cur)<.0004?g:cur+(g-cur)*(1-Math.exp(-dt/90));pose(cur);cue.style.opacity=g>.02?0:1;bar.style.transform=`scaleX(${cur})`;if(cur!==g)requestAnimationFrame(step);else run=false};
+const stg=$('stage');
+const kick=()=>{if(!run){run=true;requestAnimationFrame(step)}};
+// once the animation has been scrolled through, fold its long scroll section away without moving the page
+const root=document.documentElement,again=$('again');let foldT=0;
+const hold=f=>{const y=stg.getBoundingClientRect().top;root.style.overflowAnchor='none';f();scrollTo({top:scrollY+stg.getBoundingClientRect().top-y,behavior:'instant'});requestAnimationFrame(()=>root.style.overflowAnchor='')};
+const fold=()=>{if(fin||goal()<.995)return;fin=true;hold(()=>tr.classList.add('done'));again.hidden=false;kick()};
+addEventListener('scroll',()=>{if(fin)return;clearTimeout(foldT);foldT=setTimeout(fold,140)},{passive:true});
+again.addEventListener('click',()=>{fin=false;again.hidden=true;tr.classList.remove('done');cur=0;scrollTo({top:scrollY+tr.getBoundingClientRect().top-parseFloat(getComputedStyle($('pin')).top)+2,behavior:'instant'});kick()});
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=asp=w/h;kick()};
+const ro=new ResizeObserver(size);ro.observe(cv);addEventListener('scroll',kick,{passive:true});size();pose(goal());msg.hidden=true;$('ph').remove();
+};
+const get=u=>new Promise((ok,no)=>{const q=document.createElement('script');q.src=u;q.onload=ok;q.onerror=no;document.body.appendChild(q)});
+const fresh=u=>fetch(u,{cache:'no-cache'}).then(r=>r.blob()).catch(()=>{}).then(()=>get(u)); // always the current file, never a stale saved copy
+Promise.all([get('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'),fresh('data.js')]).then(start).catch(e=>{console.error(e);$('track').classList.add('done');$('cue').style.display='none';msg.hidden=false;msg.style.background='rgba(235,235,235,.85)';msg.textContent='The 3D view could not load, so this is a still picture.'});
+}
+</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
