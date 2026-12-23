@@ -64,9 +64,7 @@ figcaption{font-size:14px;color:#555;margin-top:8px}
 #cue{position:absolute;left:50%;bottom:22px;width:22px;height:22px;margin-left:-11px;border:solid #444;border-width:0 3px 3px 0;transform:rotate(45deg);transition:opacity .3s}
 #bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#444;transform-origin:0 0;transform:scaleX(0)}
 @media(max-width:720px){#track{--ww:calc(100vw - 36px);--mt:32px}}@media(max-width:560px){#track{--ph:min(var(--ww)*1.15,max(300px,100svh - var(--mt) - var(--st) - 16px))}}
-#stage.free{cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#stage.held{cursor:grabbing}#stage:focus-visible{outline:2px solid #1a5fb4;outline-offset:2px}
 #again{position:absolute;right:12px;top:12px;padding:5px 14px;border:0;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font:inherit;font-size:14px;cursor:pointer}#again[hidden]{display:none}
-#hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:5px 14px;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
 </style>
 </head>
 <body>
@@ -77,8 +75,8 @@ figcaption{font-size:14px;color:#555;margin-top:8px}
 <p class="lede">Designed and built the low-voltage battery for Longhorn Racing's 2026 electric car, with a sealed enclosure and a quick-release flexure mount.</p>
 <p class="m">Built · 300+ miles on the 2026 car</p>
 
-<div id="stage"><canvas id="c" role="img" aria-label="Exploded view of the low-voltage battery. It opens on a photo of the real pack, then the CAD model takes over at the same angle and scrolling slides it off its flexure mount, unbolts the mount, then separates the cap, O-ring, connector, cells, BMS, wiring, nickel, heat-set inserts and enclosure. It then goes back together on its mount, behind the stub shafts."></canvas>
-<div id="ph"><img id="soft" src="photo.jpg" alt="" aria-hidden="true"><img id="full" src="photo.jpg" alt="Photo of the real 3D-printed battery on a workbench, with a raised longhorn logo and an XT90 connector on its lid"></div><div id="hint" aria-hidden="true">Drag to rotate</div><button id="again" type="button" hidden>Replay</button><div id="msg" hidden></div><div id="cue" aria-hidden="true"></div><div id="bar" aria-hidden="true"></div></div>
+<div id="stage"><canvas id="c" role="img" aria-label="Exploded view of the low-voltage battery. It opens on a photo of the real pack, then the CAD model takes over at the same angle and scrolling slides it off its flexure mount, unbolts the mount, then separates the cap, O-ring, connector, cells, BMS, wiring, nickel, heat-set inserts and enclosure. It then goes back together on its mount, behind the halfshafts, next to the differential, chain and motor."></canvas>
+<div id="ph"><img id="soft" src="photo.jpg" alt="" aria-hidden="true"><img id="full" src="photo.jpg" alt="Photo of the real 3D-printed battery on a workbench, with a raised longhorn logo and an XT90 connector on its lid"></div><button id="again" type="button" hidden>Replay</button><div id="msg" hidden></div><div id="cue" aria-hidden="true"></div><div id="bar" aria-hidden="true"></div></div>
 <p class="desc">Powers all of the team's low-voltage electronics and 15 battery fans for a full endurance run.</p>
 <div class="shots">
 <figure><img src="lv-cad.jpg" width="1600" height="1000" alt="CAD view through a half-transparent enclosure" loading="lazy"><figcaption>Cells, nickel and BMS inside the enclosure</figcaption></figure>
@@ -200,15 +198,19 @@ wire(1.2,'wRed',()=>{const A=at('nb',P3(93,46.2,31)),B=at('xt',P3(-54.4,16.75,44
 const wires=()=>{for(const w of W){w.q.geometry.dispose();w.q.geometry=new T.TubeGeometry(w.f(),w.r>1?96:72,w.r,10,false)}};
 {const g=new T.Group(),m=new T.Matrix4();for(const o of['a','b'])for(const[k,q]of[['can_','can'],['top_','cap'],['ring_','ring']]){const L=D.inst[o],i=new T.InstancedMesh(geo[k+o],mat[q],L.length);L.forEach((v,j)=>i.setMatrixAt(j,m.makeTranslation(...v)));i.frustumCulled=false;g.add(i)}
  S.add(g);G.cells={g,b:new T.Box3(new T.Vector3(-61.5,-25,-20.5),new T.Vector3(100.4,45,38.5))}}
+// powertrain around the battery: the halfshafts it ducks under, differential, chain drive and motor. Arrives just after the battery.
+const PT=new T.Group(),PM={},pre=new T.MeshBasicMaterial({colorWrite:false,transparent:true});S.add(PT);
+const PC0={shaft:[0xaeb2b8,1,.3],sprocket:[0xb9bdc3,1,.34],chain:[0x77787c,1,.38],diff:[0x55585e,.8,.4],motor:[0x8f949b,.85,.4],shield:[0x232325,0,.55],mount:[0xaab0b8,.85,.38],guard:[0xb3b8bf,.9,.38]};
+const addPtn=()=>{for(const k in PTN){const c=PC0[k],g=unpack(PTN[k]);PM[k]=M(c[0],c[1],c[2],{transparent:true});const a=new T.Mesh(g,pre),b=new T.Mesh(g,PM[k]);a.renderOrder=1;b.renderOrder=2;PT.add(a,b)}window.PTN=null;pose(Math.max(0,cur))};
 // flexure bend: cantilever shape, root at x=-38.5, tip at x=-84
 const fp=geo.flex.attributes.position,f0=fp.array.slice(),bend=d=>{const L=45.5;for(let i=0;i<fp.count;i++){const s=Math.max(0,-38.5-f0[i*3]);fp.array[i*3+2]=f0[i*3+2]-d*s*s*(3*L-s)/(2*L*L*L)}fp.needsUpdate=true};
-const SP=[];{geo.stub.computeBoundingBox();const b=geo.stub.boundingBox;for(let i=0;i<8;i++)SP.push(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z)}
+const SP=[];for(let i=0;i<8;i++)SP.push(i&1?135:-290,i&2?320:-230,i&4?225:-60); // the drivetrain, framed with the halfshafts running off both sides
 // timeline
 const cl=(x,a,b)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*x*(x*(6*x-15)+10)};
 const set=(n,x,y,z)=>G[n].g.position.set(x,y,z);
 const names=Object.keys(G).filter(n=>n!='frame'),v=new T.Vector3(),rt=new T.Vector3(),up=new T.Vector3(),dir=new T.Vector3(),ctr=new T.Vector3();
 let asp=1; const AZ1=78,AZ2=-8;
-let wt=-1; const OB={y:0,p:0,f:0,ty:0,tp:0,tf:0,on:false,drag:null,g:0},RAD=Math.PI/180,qD=new T.Quaternion(),qE=new T.Quaternion(),AX=new T.Vector3(1,0,0),AZ=new T.Vector3(0,0,1);
+let wt=-1; let fin=false; const RAD=Math.PI/180;
 // exact perspective fit: smallest distance and offset that keep every point in view
 const TK=Math.tan(10*Math.PI/180);
 const fit=P=>{let a=-1e9,b=-1e9,c=-1e9,d=-1e9;const kx=TK*asp;for(let i=0;i<P.length;i+=3){v.set(P[i],P[i+1],P[i+2]);const X=v.dot(rt)/kx,Y=v.dot(up)/TK,D=v.dot(dir);if(X+D>a)a=X+D;if(D-X>b)b=D-X;if(Y+D>c)c=Y+D;if(D-Y>d)d=D-Y}
@@ -222,7 +224,7 @@ const way=s=>{const L=s*OL[OL.length-1];let i=1;while(i<OUT.length-1&&OL[i]<L)i+
 const IN=.137,P0={f:1999.28,d:295.116,c:new T.Vector3(...[3.878, -2.414, 10.804])},qA=new T.Quaternion(),qB=new T.Quaternion(),qC=new T.Quaternion(),mt4=new T.Matrix4(),pc=new T.Vector3(),ph=$('ph');
 {const z=new T.Vector3(...[-0.84858, 0.418177, 0.324098]),y=new T.Vector3(...[0.3108, -0.101726, 0.945016]);qA.setFromRotationMatrix(mt4.makeBasis(new T.Vector3().crossVectors(y,z),y,z))}
 function pose(U){
- const q=Math.min(1,U/IN),u=Math.max(0,(U-IN)/(1-IN)),ret=cl(u,.80,.93),end=cl(u,.91,.99),real=Math.max(1-cl(q,.26,.42),end)*(1-OB.f),mv=Math.min(cl(q,.46,1),1-ret),rig=cl(q,.55,.92)*(1-end);
+ const q=Math.min(1,U/IN),u=Math.max(0,(U-IN)/(1-IN)),ret=cl(u,.80,.93),end=cl(u,.91,.99),real=Math.max(1-cl(q,.26,.42),end),mv=Math.min(cl(q,.46,1),1-ret),rig=cl(q,.55,.92)*(1-end);
  ph.style.display=real>.002?'':'none';ph.style.opacity=real;$('cue').style.borderColor=real>.5?'#fff':'#444';
  // explode 0-.42, enclosure back together .44-.56, onto the mount .56-.74
  const back=Math.min(1,Math.max(0,(u-.44)/.12)),tt=u<.44?u/.44:1-back,on=Math.min(1,Math.max(0,(u-.56)/.22)),z1=cl(u,.62,.80);
@@ -232,7 +234,7 @@ function pose(U){
   scr=cl(t,.54,.63),wsh=cl(t,.56,.65),xt=cl(t,.60,.69),cap=cl(t,.62,.71),org=cl(t,.70,.78),cel=cl(t,.70,.83),bms=cl(t,.82,.92),nik=cl(t,.88,.98);
  const o=way(slide),kk=Math.min(1,Math.max(0,(tm-.19)/.37)),k2=kk*kk*(3-2*kk),bx=o[0]*(1-k2),bz=o[1]*(1-k2)+62*k2,pitch=o[2]*(1-k2)*Math.PI/180,C=-242*cel;
  bend(4.6*press);
- set('frame',0,0,-60*fr); mat.frame.opacity=(1-fr)*rig; mat.stub.opacity=mat.frame.opacity*(1-cl(u,.81,.86)); mat.stub.visible=mat.stub.opacity>.004; G.frame.g.visible=fr<.995&&rig>.004; for(const n of['mount','flex','m6','wT','wB','m6n'])G[n].g.visible=mo>.004;
+ set('frame',0,0,-60*fr); mat.frame.opacity=(1-fr)*rig; mat.stub.opacity=mat.frame.opacity*(1-cl(u,.81,.885)); mat.stub.visible=mat.stub.opacity>.004; PT.position.z=-60*fr;PT.visible=mat.stub.visible;for(const k in PM)PM[k].opacity=mat.stub.opacity; G.frame.g.visible=fr<.995&&rig>.004; for(const n of['mount','flex','m6','wT','wB','m6n'])G[n].g.visible=mo>.004;
  const mx=-95*part, mz=-34*part;
  set('mount',mx,0,mz); set('flex',mx,0,mz-34*fl);
  set('m6',mx,0,mz+42*bolt); set('wT',mx,0,mz+24*bolt); set('wB',mx,0,mz-16*bolt); set('m6n',mx,0,mz-30*bolt);
@@ -241,17 +243,17 @@ function pose(U){
  if(t!==wt){wt=t;for(const w of W)w.q.visible=scr>0;if(scr>0)wires()}
  // camera: pans only between the two rear 3/4 views (-138..-128 and -218..-228), never square to a side
  const b=cl(t,.62,.9);
- const az=(-218+4*b+AZ1*z1+OB.y)*RAD, el=(33-5*b-5*z1+OB.p)*RAD;
+ const az=(-218+4*b+AZ1*z1)*RAD, el=(33-5*b-5*z1)*RAD;
  dir.set(Math.cos(az)*Math.cos(el),Math.sin(az)*Math.cos(el),Math.sin(el));
  rt.crossVectors(up.set(0,0,1),dir).normalize(); up.crossVectors(dir,rt);
  const Q=[],Qm=[],MN=['mount','flex','m6','wT','wB','m6n'];for(const n of names){const B=G[n].b,g=G[n].g;if(!g.visible)continue;const A=MN.includes(n)?Qm:Q;g.updateMatrix();for(let i=0;i<8;i++){v.set(i&1?B.max.x:B.min.x,i&2?B.max.y:B.min.y,i&4?B.max.z:B.min.z).applyMatrix4(g.matrix);A.push(v.x,v.y,v.z)}}
- let[cx,cy,dist]=fit(Q);if(Qm.length&&mo>0){const f=fit(Q.concat(Qm));cx+=(f[0]-cx)*mo;cy+=(f[1]-cy)*mo;dist+=(f[2]-dist)*mo}{const w=cl(u,.58,.70);if(w>0){const f=fit(Q.concat(SP));cx+=(f[0]-cx)*w;cy+=(f[1]-cy)*w;dist+=(f[2]-dist)*w}} // widen to take in the stub shafts
+ let[cx,cy,dist]=fit(Q);if(Qm.length&&mo>0){const f=fit(Q.concat(Qm));cx+=(f[0]-cx)*mo;cy+=(f[1]-cy)*mo;dist+=(f[2]-dist)*mo}{const w=cl(u,.58,.70);if(w>0){const f=fit(Q.concat(SP));cx+=(f[0]-cx)*w;cy+=(f[1]-cy)*w;dist+=(f[2]-dist)*w}} // widen to take in the drivetrain
  dist*=1.1+.16*(1-cl(t,.3,.45));
  ctr.set(0,0,0).addScaledVector(rt,cx).addScaledVector(up,cy);
  cam.fov=20;cam.clearViewOffset();
  if(mv<1){ // swing from the photo's camera to the page's, easing the lens from phone-wide to long
   const w=PH.w,h=PH.h,k=PH.k,t0=h/k/2/P0.f,H=Math.exp(Math.log(P0.d*t0)*(1-mv)+Math.log(dist*TK)*mv),tn=t0+(TK-t0)*mv;
-  qB.setFromRotationMatrix(mt4.makeBasis(rt,up,dir));qD.setFromAxisAngle(AZ,OB.y*RAD).multiply(qA).multiply(qE.setFromAxisAngle(AX,-OB.p*RAD));qC.slerpQuaternions(qD,qB,mv);pc.copy(P0.c).add(v.set(0,0,bz)).lerp(ctr,mv);dist=H/tn*(1+.25*OB.f);dir.set(0,0,1).applyQuaternion(qC);
+  qB.setFromRotationMatrix(mt4.makeBasis(rt,up,dir));qC.slerpQuaternions(qA,qB,mv);pc.copy(P0.c).add(v.set(0,0,bz)).lerp(ctr,mv);dist=H/tn;dir.set(0,0,1).applyQuaternion(qC);
   cam.fov=2*Math.atan(tn)*180/Math.PI;cam.position.copy(pc).addScaledVector(dir,dist);cam.quaternion.copy(qC);cam.setViewOffset(w,h,(w/2-PH.x-1000*k)*(1-mv),(h/2-PH.y-750*k)*(1-mv),w,h)}
  else{cam.position.copy(ctr).addScaledVector(dir,dist);cam.lookAt(ctr)}
  cam.near=Math.max(10,dist*.25);cam.far=dist+4500;cam.updateProjectionMatrix();
@@ -259,31 +261,22 @@ function pose(U){
 }
 const tr=$('track'),cue=$('cue'),bar=$('bar'),calm=matchMedia('(prefers-reduced-motion:reduce)');
 let cur=-1,run=false,last=0;
-const goal=()=>{if(OB.fin)return 1;const r=tr.getBoundingClientRect(),p=$('pin'),m=r.height-p.offsetHeight;return m>0?Math.min(1,Math.max(0,(parseFloat(getComputedStyle(p).top)-r.top)/m)):0};
-const step=now=>{const dt=Math.min(100,now-last||16);last=now;const g=goal();if(g>.95&&!OB.on)free();const oe=calm.matches?1:1-Math.exp(-dt/70);let mvg=false;for(const[k,t,m]of[['y','ty',.05],['p','tp',.05],['f','tf',.004]]){const d=OB[t]-OB[k];if(Math.abs(d)<m)OB[k]=OB[t];else{OB[k]+=d*oe;mvg=true}}cur=cur<0||calm.matches||Math.abs(g-cur)<.0004?g:cur+(g-cur)*(1-Math.exp(-dt/90));pose(cur);cue.style.opacity=g>.02?0:1;bar.style.transform=`scaleX(${cur})`;if(cur!==g||mvg)requestAnimationFrame(step);else run=false};
-const stg=$('stage'),hint=$('hint');
-const turn=(dx,dy)=>{OB.ty-=dx;OB.tp=Math.min(45,Math.max(-35,OB.tp+dy));OB.tf=1;OB.g=goal();hint.style.opacity=0;kick()};
-const free=()=>{OB.on=true;stg.classList.add('free');stg.tabIndex=0;hint.style.opacity=1};
-stg.addEventListener('pointerdown',e=>{if(!OB.on||e.button)return;OB.drag=[e.pointerId,e.clientX,e.clientY];stg.setPointerCapture(e.pointerId);stg.classList.add('held')});
-stg.addEventListener('pointermove',e=>{const d=OB.drag;if(!d||d[0]!==e.pointerId)return;const k=200/stg.clientWidth;turn((e.clientX-d[1])*k,(e.clientY-d[2])*k);d[1]=e.clientX;d[2]=e.clientY});
-for(const n of['pointerup','pointercancel'])stg.addEventListener(n,()=>{OB.drag=null;stg.classList.remove('held')});
-stg.addEventListener('wheel',e=>{if(!OB.on||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();turn(-e.deltaX*.25,0)},{passive:false});
-stg.addEventListener('keydown',e=>{const s={ArrowLeft:-15,ArrowRight:15}[e.key];if(!OB.on||!s)return;e.preventDefault();turn(s,0)});
-// scrolling the animation again eases the view back to its own camera
-addEventListener('scroll',()=>{if(!OB.tf||OB.drag||Math.abs(goal()-OB.g)<.004)return;const w=360*Math.round(OB.y/360);OB.y-=w;OB.ty=OB.tp=OB.tf=0},{passive:true});
+const goal=()=>{if(fin)return 1;const r=tr.getBoundingClientRect(),p=$('pin'),m=r.height-p.offsetHeight;return m>0?Math.min(1,Math.max(0,(parseFloat(getComputedStyle(p).top)-r.top)/m)):0};
+const step=now=>{const dt=Math.min(100,now-last||16);last=now;const g=goal();cur=cur<0||calm.matches||Math.abs(g-cur)<.0004?g:cur+(g-cur)*(1-Math.exp(-dt/90));pose(cur);cue.style.opacity=g>.02?0:1;bar.style.transform=`scaleX(${cur})`;if(cur!==g)requestAnimationFrame(step);else run=false};
+const stg=$('stage');
 const kick=()=>{if(!run){run=true;requestAnimationFrame(step)}};
 // once the animation has been scrolled through, fold its long scroll section away without moving the page
 const root=document.documentElement,again=$('again');let foldT=0;
 const hold=f=>{const y=stg.getBoundingClientRect().top;root.style.overflowAnchor='none';f();scrollTo({top:scrollY+stg.getBoundingClientRect().top-y,behavior:'instant'});requestAnimationFrame(()=>root.style.overflowAnchor='')};
-const fold=()=>{if(OB.fin||goal()<1)return;OB.fin=true;hold(()=>tr.classList.add('done'));again.hidden=false;kick()};
-addEventListener('scroll',()=>{if(OB.fin)return;clearTimeout(foldT);foldT=setTimeout(fold,140)},{passive:true});
-again.addEventListener('pointerdown',e=>e.stopPropagation());
-again.addEventListener('click',()=>{OB.fin=false;again.hidden=true;hint.style.opacity=0;OB.y-=360*Math.round(OB.y/360);OB.ty=OB.tp=OB.tf=0;tr.classList.remove('done');cur=0;scrollTo({top:scrollY+tr.getBoundingClientRect().top-parseFloat(getComputedStyle($('pin')).top)+2,behavior:'instant'});kick()});
+const fold=()=>{if(fin||goal()<.995)return;fin=true;hold(()=>tr.classList.add('done'));again.hidden=false;kick()};
+addEventListener('scroll',()=>{if(fin)return;clearTimeout(foldT);foldT=setTimeout(fold,140)},{passive:true});
+again.addEventListener('click',()=>{fin=false;again.hidden=true;tr.classList.remove('done');cur=0;scrollTo({top:scrollY+tr.getBoundingClientRect().top-parseFloat(getComputedStyle($('pin')).top)+2,behavior:'instant'});kick()});
 const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;PH.lay();R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=asp=w/h;kick()};
-const ro=new ResizeObserver(size);ro.observe(cv);addEventListener('scroll',kick,{passive:true});size();pose(goal());msg.hidden=true;
+const ro=new ResizeObserver(size);ro.observe(cv);addEventListener('scroll',kick,{passive:true});size();pose(goal());msg.hidden=true;fresh('ptn.js').then(addPtn).catch(()=>{});
 };
 const get=u=>new Promise((ok,no)=>{const q=document.createElement('script');q.src=u;q.onload=ok;q.onerror=no;document.body.appendChild(q)});
-Promise.all([get('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'),fetch('data.js',{cache:'no-cache'}).then(r=>r.blob()).catch(()=>{}).then(()=>get('data.js'))]).then(start).catch(e=>{console.error(e);$('track').classList.add('done');$('cue').style.display='none';msg.hidden=false;msg.style.background='rgba(235,235,235,.85)';msg.textContent='The 3D view could not load, so this is the photo only.'});
+const fresh=u=>fetch(u,{cache:'no-cache'}).then(r=>r.blob()).catch(()=>{}).then(()=>get(u)); // always the current file, never a stale saved copy
+Promise.all([get('https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js'),fresh('data.js')]).then(start).catch(e=>{console.error(e);$('track').classList.add('done');$('cue').style.display='none';msg.hidden=false;msg.style.background='rgba(235,235,235,.85)';msg.textContent='The 3D view could not load, so this is the photo only.'});
 }
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
