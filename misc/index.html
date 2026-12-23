@@ -5,62 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Miscellaneous FSAE Projects · Henry Haskins</title>
 <meta name="description" content="Smaller Longhorn Racing FSAE Electric battery projects: nickel fuse testing, a nickel die stamp, and poka-yoke plugs.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
 <style>
 *{box-sizing:border-box}
-body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1080px;margin:56px auto;padding:0 24px;color:#111;background:#fff}
+:root{color-scheme:light;--mt:56px;--ww:min(1032px,100vw - 48px)}
+body{font:16px/1.6 -apple-system,"SF Pro Text","SF Pro Display",Inter,system-ui,sans-serif;max-width:1080px;margin:var(--mt) auto;padding:0 24px;color:#111;background:#fff}
 a{color:#111}
-img{display:block;max-width:100%;height:auto}
-.back,.m,h2{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
-.back{text-decoration:none}
-.back:hover{text-decoration:underline}
+img,video{display:block;width:100%}
+.back,.m{font-size:13px;line-height:1.5;color:#666}
+.back{text-decoration:none}.back:hover{text-decoration:underline}
 h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .lede{font-size:18px;margin:0 0 6px;max-width:720px}
 .m{margin:0 0 32px}
-.hero{margin:0 0 20px}
-.specs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #e5e5e5;margin:0}
-.specs dd{margin:0}.specs div{padding:12px 12px 12px 0}.specs dt{font:12px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}.specs dd{margin:0;font-weight:600;font-size:17px}
-.desc{margin:14px 0 40px;font-size:15px;color:#444;max-width:720px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
-.card{border:1px solid #e5e5e5;display:flex;flex-direction:column}
-.card>img,.card>video,.duo{width:100%;aspect-ratio:16/10;object-fit:cover;background:#fff;border-bottom:1px solid #e5e5e5}
-.duo{display:grid;grid-template-columns:1fr 1fr}.duo img{width:100%;aspect-ratio:8/10;object-fit:contain}
-.card>div:last-child{padding:16px 22px 18px}.card h3{font-size:17px;margin:0 0 2px}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
-.card b{font-size:22px;font-weight:600;display:block;line-height:1.2}.card .k{font:13px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#666}
-.card p{margin:0;font-size:15px;color:#555}
-section{scroll-margin-top:24px}
-h2{font-weight:400;margin:0 0 20px;padding-bottom:8px;border-bottom:1px solid #111}
-h3{font-size:18px;font-weight:600;margin:0 0 8px}
-section{margin:0 0 64px}
-section p{margin:0 0 12px;max-width:680px;color:#333}
+#top{height:min(var(--ww)*.625,max(300px,100svh - 340px));object-fit:cover;background:#1a1210}
+.desc{margin:20px 0 40px;font-size:17px;line-height:1.7}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 figure{margin:0}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
-.figs{display:grid;gap:16px;margin-top:20px}
-.figs.c2{grid-template-columns:1fr 1fr;max-width:560px}
-.figs.sim figure img{border:0}
-.figs.c3{grid-template-columns:3fr 2fr}
-figure img{width:100%;border:1px solid #e5e5e5}
-.hero img{border:0}
+.shots img{height:auto;aspect-ratio:16/10;object-fit:cover;border:1px solid #e5e5e5}
 figcaption{font-size:14px;color:#555;margin-top:8px}
-.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:16px 0 4px}
-.stats div{font-size:14px;color:#555}
-.stats b{display:block;font-size:26px;font-weight:600;color:#111;line-height:1.2}
-@media(max-width:820px){.cards{grid-template-columns:1fr}.specs{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:720px){body{margin:32px auto;padding:0 18px}h1{font-size:24px}.row,.figs.c3{grid-template-columns:1fr}}
-@media(prefers-color-scheme:dark){
-body{color:#e6e6e3;background:#121212}
-a,h1,h3,.stats b{color:#fff}
-.back,.m,h2{color:#999}
-h2{border-bottom-color:#555}
-figure img{border-color:#262626}
-section p{color:#c8c8c4}
-figcaption,.stats div{color:#aaa}
-.lede{color:#d6d6d2}
-.specs{border-color:#555 #262626}
-.specs dt,.card .k{color:#999}
-.desc{color:#bbb}
-.card,.card>img,.card>video,.duo{border-color:#262626}
-.card p{color:#aaa}
-}
+@media(max-width:720px){:root{--mt:32px;--ww:calc(100vw - 36px)}body{padding:0 18px}h1{font-size:24px}.shots{grid-template-columns:minmax(0,1fr)}}
+/* type: 28 title, 17 text, 14 small */
+body,.lede,header p,td a{font-size:17px;line-height:1.5}
+body,button{letter-spacing:-.014em}h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.021em}
+.back,.m,.desc,figcaption,th,header .c,td:last-child,#again,#msg{font-size:14px;line-height:1.5;letter-spacing:-.006em}
+@supports(font:-apple-system-body){body,button,h1,.back,.m,.desc,figcaption,th,header .c,td:last-child,#again,#msg{letter-spacing:normal}}
+.desc,figcaption{color:#555;margin-top:10px}
 </style>
 </head>
 <body>
@@ -70,10 +39,13 @@ figcaption,.stats div{color:#aaa}
 <p class="lede">Smaller projects for Longhorn Racing's battery team.</p>
 <p class="m">2025–2027</p>
 
-<div class="cards">
-<div class="card"><video src="fuse-blow.mp4" autoplay muted loop playsinline aria-label="Nickel fusible link blowing under controlled current"></video><div><h3><a href="../nickel-fuse-testing/">Nickel fuse testing</a></h3><p>Controlled-current tests on nickel fusible links.</p></div></div>
-<div class="card"><img src="die-stamp.jpg" alt="" loading="lazy"><div><h3>Nickel die stamp</h3><p>3D-printed die for stamping the nickel busbars.</p></div></div>
-<div class="card"><img src="poka-yoke.jpg" alt="" loading="lazy"><div><h3>Poka-yoke plugs</h3><p>Keyed, positive-locking plugs so the 2026 pack only goes together one way.</p></div></div>
+<video id="top" src="fuse-blow.mp4" poster="fuse-blow.jpg" autoplay muted loop playsinline aria-label="Nickel fusible link glowing and blowing under controlled current"></video>
+<p class="desc">Controlled-current tests on nickel fusible links, hitting four blow-time brackets from 0.05 to 300 seconds</p>
+<div class="shots">
+<figure><img src="hv-module-2026.jpg" width="1600" height="1000" alt="2026 battery module with rows of nickel strips over the cells" loading="lazy"><figcaption>2026 module with the fusible nickel</figcaption></figure>
+<figure><img src="die-stamp.jpg" width="1600" height="1000" alt="Stamped nickel strips beside a small 3D-printed die" loading="lazy"><figcaption>3D-printed nickel stamp, about 7,000 bends across 7 modules and spares</figcaption></figure>
+<figure><img src="die-model.jpg" width="1600" height="1000" alt="CAD of the two-part stamp, open, with a formed nickel strip in it" loading="lazy"><figcaption>CAD of the stamp with a formed strip</figcaption></figure>
+<figure><img src="poka-yoke.jpg" width="1600" height="1000" alt="2026 battery pack from above with keyed black plugs along the modules" loading="lazy"><figcaption>Poka-yoke plugs, so the 2026 pack only goes together one way</figcaption></figure>
 </div>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "6d08106faade48f68957a8acc243a6cf"}'></script><!-- End Cloudflare Web Analytics -->
