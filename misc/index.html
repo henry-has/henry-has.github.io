@@ -17,11 +17,9 @@ img,video{display:block;width:100%}
 h1{font-size:28px;line-height:1.2;font-weight:600;margin:28px 0 10px}
 .lede{font-size:18px;margin:0 0 6px;max-width:720px}
 .m{margin:0 0 32px}
-#top{height:min(var(--ww)*.625,max(300px,100svh - 340px));object-fit:cover;background:#1a1210}
-.desc{margin:20px 0 40px;font-size:17px;line-height:1.7}
 .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin:0 0 24px}
 figure{margin:0}
-.shots img{height:auto;aspect-ratio:16/10;object-fit:cover;border:1px solid #e5e5e5}
+.shots img,.shots video{height:auto;aspect-ratio:16/10;object-fit:cover;border:1px solid #e5e5e5}
 figcaption{font-size:14px;color:#555;margin-top:8px}
 @media(max-width:720px){:root{--mt:32px;--ww:calc(100vw - 36px)}body{padding:0 18px}h1{font-size:24px}.shots{grid-template-columns:minmax(0,1fr)}}
 /* type: 28 title, 17 text, 14 small */
@@ -39,9 +37,8 @@ body,button{letter-spacing:-.014em}h1{font-size:28px;line-height:1.2;font-weight
 <p class="lede">Smaller projects for Longhorn Racing's battery team.</p>
 <p class="m">2025–2027</p>
 
-<video id="top" src="fuse-blow.mp4" poster="fuse-blow.jpg" autoplay muted loop playsinline aria-label="Nickel fusible link glowing and blowing under controlled current"></video>
-<p class="desc">Controlled-current tests on nickel fusible links, hitting four blow-time brackets from 0.05 to 300 seconds</p>
 <div class="shots">
+<figure><video src="fuse-blow.mp4" poster="fuse-blow.jpg" autoplay muted loop playsinline aria-label="Nickel fusible link glowing and blowing under controlled current"></video><figcaption>Controlled-current tests on nickel fusible links, hitting four blow-time brackets from 0.05 to 300 seconds</figcaption></figure>
 <figure><img src="hv-module-2026.jpg" width="1600" height="1000" alt="2026 battery module with rows of nickel strips over the cells" loading="lazy"><figcaption>2026 module with the fusible nickel</figcaption></figure>
 <figure><img src="die-stamp.jpg" width="1600" height="1000" alt="Stamped nickel strips beside a small 3D-printed die" loading="lazy"><figcaption>3D-printed nickel stamp, about 7,000 bends across 7 modules and spares</figcaption></figure>
 <figure><img src="die-model.jpg" width="1600" height="1000" alt="CAD of the two-part stamp, open, with a formed nickel strip in it" loading="lazy"><figcaption>CAD of the stamp with a formed strip</figcaption></figure>
