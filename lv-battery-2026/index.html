@@ -65,6 +65,12 @@ figcaption{font-size:14px;color:#555;margin-top:8px}
 #bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#444;transform-origin:0 0;transform:scaleX(0)}
 @media(max-width:720px){#track{--ww:calc(100vw - 36px);--mt:32px}}@media(max-width:560px){#track{--ph:min(var(--ww)*1.15,max(300px,100svh - var(--mt) - var(--st) - 16px))}}
 #again{position:absolute;right:12px;top:12px;padding:5px 14px;border:0;border-radius:99px;background:rgba(0,0,0,.62);color:#fff;font:inherit;font-size:14px;cursor:pointer}#again[hidden]{display:none}
+/* type: 28 title, 17 text, 14 small */
+body,.lede,header p,td a{font-size:17px;line-height:1.5}
+body,button{letter-spacing:-.014em}h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.021em}
+.back,.m,.desc,figcaption,th,header .c,td:last-child,#again,#msg{font-size:14px;line-height:1.5;letter-spacing:-.006em}
+@supports(font:-apple-system-body){body,button,h1,.back,.m,.desc,figcaption,th,header .c,td:last-child,#again,#msg{letter-spacing:normal}}
+.desc,figcaption{color:#555;margin-top:10px}
 </style>
 </head>
 <body>
@@ -77,11 +83,11 @@ figcaption{font-size:14px;color:#555;margin-top:8px}
 
 <div id="stage"><canvas id="c" role="img" aria-label="Exploded view of the low-voltage battery. It opens on a photo of the real pack, then the CAD model takes over at the same angle and scrolling slides it off its flexure mount, unbolts the mount, then separates the cap, O-ring, connector, cells, BMS, wiring, nickel, heat-set inserts and enclosure. It then goes back together on its mount, behind the halfshafts, next to the differential, chain and motor."></canvas>
 <div id="ph"><img id="soft" src="photo.jpg" alt="" aria-hidden="true"><img id="full" src="photo.jpg" alt="Photo of the real 3D-printed battery on a workbench, with a raised longhorn logo and an XT90 connector on its lid"></div><button id="again" type="button" hidden>Replay</button><div id="msg" hidden></div><div id="cue" aria-hidden="true"></div><div id="bar" aria-hidden="true"></div></div>
-<p class="desc">Powers all of the team's low-voltage electronics and 15 battery fans for a full endurance run.</p>
+<p class="desc">Powers all of the team's low-voltage electronics and 15 battery fans for a full endurance run</p>
 <div class="shots">
 <figure><img src="lv-cad.jpg" width="1600" height="1000" alt="CAD view through a half-transparent enclosure" loading="lazy"><figcaption>Cells, nickel and BMS inside the enclosure</figcaption></figure>
 <figure><img src="spot-weld.jpg" width="1600" height="1000" alt="Cells and a spot welder on a workbench" loading="lazy"><figcaption>Spot welding nickel across the 7s3p pack</figcaption></figure>
-<figure><img src="team-bms.jpg" width="720" height="450" alt="Pack with a green team-designed BMS board on top" loading="lazy"><figcaption>Pack with the team BMS</figcaption></figure>
+<figure><img src="team-bms.jpg" width="720" height="450" alt="Pack with a green team-designed BMS board on top" loading="lazy"><figcaption>7s4p pack with team BMS</figcaption></figure>
 <figure><img src="bms-assembly.jpg" width="1600" height="1000" alt="Pack with an off-the-shelf Daly BMS on top" loading="lazy"><figcaption>Early pack with a Daly BMS</figcaption></figure>
 <figure><img src="flexure-stress.jpg" width="1600" height="1000" alt="Stress simulation of the flexure bent by a finger press" loading="lazy"><figcaption>Bending stress in the flexure mount</figcaption></figure>
 <figure><img src="flexure-on-tube.jpg" width="1600" height="1000" alt="Stress simulation of the flexure pressed down until it lands on the frame tube" loading="lazy"><figcaption>Frame tube stops the flexure from bending too far</figcaption></figure>
