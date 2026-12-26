@@ -1,0 +1,35 @@
+.u-pitwall{--or:#b34f00;--od:#8f3f00;--ink:#1d1916;--mut:#66605b;--bg:#ebebea;--ln:#cfcdcb;color-scheme:light;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;display:grid;grid-template:"tower head head" auto "tower view story" minmax(0,1fr) "tower line line" 128px "cyc cyc cyc" 92px / 286px minmax(0,1fr) 262px}
+.u-pitwall h2,.u-pitwall .cd{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+.u-pitwall button{border:0;background:none;color:inherit}
+.u-pitwall :focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.u-pitwall .tower{grid-area:tower;background:var(--or);color:#fff;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:18px 0 0}.u-pitwall .tower :focus-visible{outline-color:#fff}
+.u-pitwall .clk{display:flex;align-items:baseline;justify-content:space-between;padding:0 18px}
+.u-pitwall .clk b{font-size:52px;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums}.u-pitwall .clk span{font-size:20px;font-weight:600}
+.u-pitwall .met{display:flex;gap:16px;padding:10px 18px 10px}.u-pitwall .met button{height:32px;padding:0;font-size:17px;font-weight:600;opacity:.82}.u-pitwall .met button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -3px 0 #fff}
+.u-pitwall .rows{position:relative;overflow:hidden}
+.u-pitwall .rw{position:absolute;left:0;right:0;top:0;height:54px;display:grid;grid-template-columns:40px 64px minmax(0,1fr) auto;align-items:center;gap:0;padding:0 18px 0 0;text-align:left;transition:transform .45s cubic-bezier(.3,.8,.3,1),background .2s;border-top:1px solid rgb(255 255 255/.22)!important}
+.u-pitwall .rw .ps{font-size:22px;font-weight:600;text-align:center;opacity:.85}.u-pitwall .rw .nm{font-size:30px;font-weight:700}
+.u-pitwall .rw .gp{font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}.u-pitwall .rw .vl{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.u-pitwall .rw:hover{background:var(--od)}.u-pitwall .rw.first{background:#fff;color:var(--or)}.u-pitwall .rw[aria-pressed=true]{background:var(--ink);color:#fff}
+.u-pitwall .bat{padding:12px 18px 16px;border-top:1px solid rgb(255 255 255/.22);display:grid;gap:7px}.u-pitwall .bat div{display:flex;justify-content:space-between;font-size:19px;font-weight:600}.u-pitwall .bat .cell{height:14px;background:var(--od);display:block}.u-pitwall .bat .cell i{display:block;height:100%;background:#fff}
+.u-pitwall .head{grid-area:head;padding:16px 20px 0}
+.u-pitwall h2{margin:0;font-size:clamp(28px,3.3vw,46px);line-height:1;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.u-pitwall .head p{margin:6px 0 0;color:var(--mut)}
+.u-pitwall .view{grid-area:view;position:relative}.u-pitwall .view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.u-pitwall .cam{position:absolute;left:20px;bottom:10px;display:flex;gap:6px}.u-pitwall .cam button{height:36px;padding:0 13px;background:#fff;font-weight:500}.u-pitwall .cam button[aria-pressed=true]{background:var(--ink);color:#fff}
+.u-pitwall .lg{position:absolute;right:16px;bottom:12px;width:170px;display:grid;grid-template-columns:1fr auto;gap:3px;font-size:16px;font-weight:600;line-height:1}.u-pitwall .lg i{grid-column:1/-1;height:10px}
+.u-pitwall .mk{position:absolute;left:0;top:0;pointer-events:none;font-size:20px;font-weight:700}.u-pitwall .mk span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap}
+.u-pitwall .story{grid-area:story;overflow:auto;scrollbar-width:none;padding:0 16px 0 4px;margin:0;list-style:none}
+.u-pitwall .story::after{content:"";display:block;height:60px}
+.u-pitwall .story button{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px;width:100%;text-align:left;padding:9px 8px;line-height:1.3;border-top:1px solid var(--ln)}
+.u-pitwall .story b{font-size:20px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}.u-pitwall .story strong{display:block;font-size:20px;line-height:1.05;font-weight:700}.u-pitwall .story span span{color:var(--mut);font-size:14px}
+.u-pitwall .story li.fut{opacity:.62}.u-pitwall .story li.on button{background:var(--ink);color:#fff}.u-pitwall .story li.on span span{color:#d6d0cb}.u-pitwall .story button:hover{background:#fff}.u-pitwall .story li.on button:hover{background:var(--ink)}
+.u-pitwall .line{grid-area:line;display:grid;grid-template-columns:56px minmax(0,1fr);padding:0 20px 8px 20px;gap:14px}
+.u-pitwall .pl{align-self:center;width:56px;height:56px;background:var(--or)!important;color:#fff!important;display:grid;place-items:center;padding:0}.u-pitwall .pl svg{width:26px;height:26px}
+.u-pitwall .trk{position:relative;cursor:ew-resize;touch-action:none}.u-pitwall .trk canvas{position:absolute;inset:0;width:100%;height:100%}
+.u-pitwall .cyc{grid-area:cyc;background:#fff;display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}
+.u-pitwall .cyc button{flex:0 0 150px;scroll-snap-align:start;padding:9px 12px 8px;text-align:left;display:grid;grid-template-rows:auto 1fr;border-right:1px solid var(--ln)!important}.u-pitwall .cyc button span{font-size:18px;font-weight:600;white-space:nowrap;line-height:1.1}
+.u-pitwall .cyc svg{width:100%;height:40px;display:block;color:var(--mut)}.u-pitwall .cyc button:hover{background:var(--bg)}.u-pitwall .cyc button[aria-pressed=true]{background:var(--or);color:#fff}.u-pitwall .cyc button[aria-pressed=true] svg{color:#fff}
+@media(max-width:1060px){.u-pitwall .clk{flex-wrap:wrap}.u-pitwall .story{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}.u-pitwall{grid-template:"tower head" auto "tower view" minmax(0,1.5fr) "tower story" minmax(0,1fr) "line line" 118px "cyc cyc" 88px / 232px minmax(0,1fr)}.u-pitwall .rw{grid-template-columns:34px 52px minmax(0,1fr) auto;padding-right:12px}.u-pitwall .rw .gp{font-size:16px}.u-pitwall .story{padding-left:16px}}
+@media(max-width:640px){.u-pitwall .lg{width:92px;bottom:58px}.u-pitwall{overflow-y:auto;grid-template:"head" auto "view" 300px "line" 112px "tower" auto "story" auto "cyc" 88px / minmax(0,1fr)}
+ .u-pitwall .tower{grid-template-rows:auto auto auto auto}.u-pitwall .story{padding:10px 16px;overflow:visible;-webkit-mask-image:none;mask-image:none}.u-pitwall .head{padding:14px 16px 0}.u-pitwall .line{padding:0 16px 8px}.u-pitwall .cam{left:16px}.u-pitwall .rw{grid-template-columns:44px 74px minmax(0,1fr) auto}.u-pitwall .view canvas{touch-action:pan-y}}

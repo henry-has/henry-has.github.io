@@ -1,0 +1,21 @@
+:root{color-scheme:light dark;--sh-bg:light-dark(#ffffff,#0c0c0d);--sh-ink:light-dark(#111,#f2f2f2);--sh-mut:light-dark(#5c5c5c,#a3a3a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--sh-bg);color:var(--sh-ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+#shell{display:flex;align-items:center;gap:18px;padding:0 12px;height:46px;background:var(--sh-bg);z-index:20}
+#shell nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:none;max-width:100%}
+#shell nav::-webkit-scrollbar{display:none}
+#shell a{display:flex;align-items:center;gap:7px;height:46px;padding:0 11px;color:var(--sh-mut);text-decoration:none;white-space:nowrap;font-weight:500;font-size:14px;box-shadow:inset 0 0 0 transparent}
+#shell a i{font-style:normal;font-size:13px;opacity:.75}
+#shell a:hover{color:var(--sh-ink)}
+#shell a[aria-current]{color:var(--sh-ink);box-shadow:inset 0 -2px 0 var(--sh-ink)}
+#shell a:focus-visible{outline:2px solid var(--sh-ink);outline-offset:-4px}
+#why{margin:0 0 0 auto;color:var(--sh-mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ui{position:relative;min-height:0}
+#ui>*{position:absolute;inset:0}
+.fail{display:grid;place-content:center;padding:24px;text-align:center}
+@media(max-width:860px){#why{display:none}#shell{padding:0 4px}#shell nav{flex:1}#shell a{padding:0 10px}}
